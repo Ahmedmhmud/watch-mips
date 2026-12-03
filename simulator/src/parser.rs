@@ -518,7 +518,7 @@ mod tests {
             ("add", ROp::Add),
             ("sub", ROp::Sub),
             ("and", ROp::And),
-            ("or",  ROp::Or ),
+            ("or", ROp::Or),
             ("slt", ROp::Slt),
             ("nor", ROp::Nor),
             ("xor", ROp::Xor),
