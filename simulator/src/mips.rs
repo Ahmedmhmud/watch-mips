@@ -1,3 +1,3 @@
-fn main() {
-    println!("Hello, world!");
-}
+pub fn execute() {}
+
+pub fn clear() {}
