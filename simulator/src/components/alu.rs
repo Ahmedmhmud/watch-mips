@@ -1,7 +1,15 @@
 use super::alu_control::AluOperation;
 
-pub fn alu(op: AluOperation, a: u32, b: u32) -> (u32, bool, bool) {
-    match op {
+/// The result of an ALU operation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AluResult {
+    pub value: u32,
+    pub zero: bool,
+    pub overflow: bool,
+}
+
+pub fn alu(op: AluOperation, a: u32, b: u32) -> AluResult {
+    let (value, overflow) = match op {
         AluOperation::Add => add(a, b),
         AluOperation::Sub => sub(a, b),
         AluOperation::And => and(a, b),
@@ -9,161 +17,195 @@ pub fn alu(op: AluOperation, a: u32, b: u32) -> (u32, bool, bool) {
         AluOperation::Nor => nor(a, b),
         AluOperation::Xor => xor(a, b),
         AluOperation::Slt => slt(a, b),
+    };
+
+    AluResult {
+        value,
+        zero: value == 0,
+        overflow,
     }
 }
 
-fn add(a: u32, b: u32) -> (u32, bool, bool) {
-    let a_signed: i32 = a as i32;
-    let b_signed: i32 = b as i32;
+fn add(a: u32, b: u32) -> (u32, bool) {
+    let (result, overflow) = (a as i32).overflowing_add(b as i32);
 
-    let (result, overflow) = a_signed.overflowing_add(b_signed);
-
-    let zero: bool = result == 0;
-
-    (result as u32, zero, overflow)
+    (result as u32, overflow)
 }
 
-fn sub(a: u32, b: u32) -> (u32, bool, bool) {
-    let a_signed: i32 = a as i32;
-    let b_signed: i32 = b as i32;
+fn sub(a: u32, b: u32) -> (u32, bool) {
+    let (result, overflow) = (a as i32).overflowing_sub(b as i32);
 
-    let (result, overflow) = a_signed.overflowing_sub(b_signed);
-
-    let zero: bool = result == 0;
-
-    (result as u32, zero, overflow)
+    (result as u32, overflow)
 }
 
-fn and(a: u32, b: u32) -> (u32, bool, bool) {
-    let result: u32 = a & b;
-    let zero: bool = result == 0;
-
-    (result, zero, false)
+fn and(a: u32, b: u32) -> (u32, bool) {
+    (a & b, false)
 }
 
-fn or(a: u32, b: u32) -> (u32, bool, bool) {
-    let result: u32 = a | b;
-    let zero: bool = result == 0;
-
-    (result, zero, false)
+fn or(a: u32, b: u32) -> (u32, bool) {
+    (a | b, false)
 }
 
-fn nor(a: u32, b: u32) -> (u32, bool, bool) {
-    let result: u32 = !(a | b);
-    let zero: bool = result == 0;
-
-    (result, zero, false)
+fn nor(a: u32, b: u32) -> (u32, bool) {
+    (!(a | b), false)
 }
 
-fn xor(a: u32, b: u32) -> (u32, bool, bool) {
-    let result: u32 = a ^ b;
-    let zero: bool = result == 0;
-
-    (result, zero, false)
+fn xor(a: u32, b: u32) -> (u32, bool) {
+    (a ^ b, false)
 }
 
-fn slt(a: u32, b: u32) -> (u32, bool, bool) {
+fn slt(a: u32, b: u32) -> (u32, bool) {
     let value: bool = (a as i32) < (b as i32);
-    let result: u32 = value as u32;
-    let zero: bool = result == 0;
 
-    (result, zero, false)
+    (value as u32, false)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    // ADD Tests
+    fn result(value: u32, zero: bool, overflow: bool) -> AluResult {
+        AluResult {
+            value,
+            zero,
+            overflow,
+        }
+    }
+
     #[test]
     fn test_add() {
-        assert_eq!(alu(AluOperation::Add, 5, 3), (8, false, false));
-        assert_eq!(alu(AluOperation::Add, 0, 0), (0, true, false));
+        assert_eq!(alu(AluOperation::Add, 5, 3), result(8, false, false));
+        assert_eq!(alu(AluOperation::Add, 0, 0), result(0, true, false));
         assert_eq!(
-            alu(AluOperation::Add, 0x7FFFFFFF, 1),
-            (0x80000000, false, true)
+            alu(AluOperation::Add, 0x7FFF_FFFF, 1),
+            result(0x8000_0000, false, true)
         );
-        assert_eq!(alu(AluOperation::Add, 0xFFFFFFFF, 1), (0, true, false));
+        assert_eq!(
+            alu(AluOperation::Add, 0xFFFF_FFFF, 1),
+            result(0, true, false)
+        );
+        assert_eq!(
+            alu(AluOperation::Add, 0x8000_0000, 0x8000_0000),
+            result(0, true, true)
+        );
     }
 
-    // SUB Tests
     #[test]
     fn test_sub() {
-        assert_eq!(alu(AluOperation::Sub, 10, 5), (5, false, false));
-        assert_eq!(alu(AluOperation::Sub, 5, 5), (0, true, false));
+        assert_eq!(alu(AluOperation::Sub, 10, 5), result(5, false, false));
+        assert_eq!(alu(AluOperation::Sub, 5, 5), result(0, true, false));
         assert_eq!(
-            alu(AluOperation::Sub, 0x80000000, 1),
-            (0x7FFFFFFF, false, true)
+            alu(AluOperation::Sub, 0x8000_0000, 1),
+            result(0x7FFF_FFFF, false, true)
         );
-        assert_eq!(alu(AluOperation::Sub, 0, 1), (0xFFFFFFFF, false, false));
+        assert_eq!(
+            alu(AluOperation::Sub, 0, 1),
+            result(0xFFFF_FFFF, false, false)
+        );
+        assert_eq!(
+            alu(AluOperation::Sub, 0x7FFF_FFFF, 0xFFFF_FFFF),
+            result(0x8000_0000, false, true)
+        );
+        assert_eq!(
+            alu(AluOperation::Sub, 0x8000_0000, 0x7FFF_FFFF),
+            result(1, false, true)
+        );
     }
 
-    // AND Tests
     #[test]
     fn test_and() {
         assert_eq!(
             alu(AluOperation::And, 0b1100, 0b1010),
-            (0b1000, false, false)
+            result(0b1000, false, false)
         );
-        assert_eq!(alu(AluOperation::And, 0, 0xFFFFFFFF), (0, true, false));
         assert_eq!(
-            alu(AluOperation::And, 0xFFFFFFFF, 0xFFFFFFFF),
-            (0xFFFFFFFF, false, false)
+            alu(AluOperation::And, 0, 0xFFFF_FFFF),
+            result(0, true, false)
+        );
+        assert_eq!(
+            alu(AluOperation::And, 0xFFFF_FFFF, 0xFFFF_FFFF),
+            result(0xFFFF_FFFF, false, false)
         );
     }
 
-    // OR Tests
     #[test]
     fn test_or() {
         assert_eq!(
             alu(AluOperation::Or, 0b1100, 0b1010),
-            (0b1110, false, false)
+            result(0b1110, false, false)
         );
-        assert_eq!(alu(AluOperation::Or, 0, 0), (0, true, false));
+        assert_eq!(alu(AluOperation::Or, 0, 0), result(0, true, false));
         assert_eq!(
-            alu(AluOperation::Or, 0xFFFFFFFF, 0),
-            (0xFFFFFFFF, false, false)
+            alu(AluOperation::Or, 0xFFFF_FFFF, 0),
+            result(0xFFFF_FFFF, false, false)
         );
     }
 
-    // NOR Tests
     #[test]
     fn test_nor() {
         assert_eq!(
             alu(AluOperation::Nor, 0b1100, 0b1010),
-            (!0b1110_u32, false, false)
+            result(!0b1110_u32, false, false)
         );
-        assert_eq!(alu(AluOperation::Nor, 0, 0), (0xFFFFFFFF, false, false));
-        assert_eq!(alu(AluOperation::Nor, 0xFFFFFFFF, 0), (0, true, false));
+        assert_eq!(
+            alu(AluOperation::Nor, 0, 0),
+            result(0xFFFF_FFFF, false, false)
+        );
+        assert_eq!(
+            alu(AluOperation::Nor, 0xFFFF_FFFF, 0),
+            result(0, true, false)
+        );
     }
 
-    // XOR Tests
     #[test]
     fn test_xor() {
         assert_eq!(
             alu(AluOperation::Xor, 0b1100, 0b1010),
-            (0b0110, false, false)
+            result(0b0110, false, false)
         );
-        assert_eq!(alu(AluOperation::Xor, 5, 5), (0, true, false));
+        assert_eq!(alu(AluOperation::Xor, 5, 5), result(0, true, false));
         assert_eq!(
-            alu(AluOperation::Xor, 0xFFFFFFFF, 0),
-            (0xFFFFFFFF, false, false)
+            alu(AluOperation::Xor, 0xFFFF_FFFF, 0),
+            result(0xFFFF_FFFF, false, false)
         );
     }
 
-    // SLT Tests
     #[test]
     fn test_slt() {
-        assert_eq!(alu(AluOperation::Slt, 5, 10), (1, false, false));
-        assert_eq!(alu(AluOperation::Slt, 10, 5), (0, true, false));
-        assert_eq!(alu(AluOperation::Slt, 0xFFFFFFFF, 1), (1, false, false));
+        assert_eq!(alu(AluOperation::Slt, 5, 10), result(1, false, false));
+        assert_eq!(alu(AluOperation::Slt, 10, 5), result(0, true, false));
         assert_eq!(
-            alu(AluOperation::Slt, 0x80000000, 0x7FFFFFFF),
-            (1, false, false)
+            alu(AluOperation::Slt, 0xFFFF_FFFF, 1),
+            result(1, false, false)
         );
         assert_eq!(
-            alu(AluOperation::Slt, 0x7FFFFFFF, 0x80000000),
-            (0, true, false)
+            alu(AluOperation::Slt, 0x8000_0000, 0x7FFF_FFFF),
+            result(1, false, false)
         );
+        assert_eq!(
+            alu(AluOperation::Slt, 0x7FFF_FFFF, 0x8000_0000),
+            result(0, true, false)
+        );
+    }
+
+    #[test]
+    fn test_add_and_sub_match_wrapping_arithmetic() {
+        let mut state = 0x1234_5678_u32;
+
+        for _ in 0..1024 {
+            let a = next(&mut state);
+            let b = next(&mut state);
+
+            assert_eq!(alu(AluOperation::Add, a, b).value, a.wrapping_add(b));
+            assert_eq!(alu(AluOperation::Sub, a, b).value, a.wrapping_sub(b));
+        }
+    }
+
+    fn next(state: &mut u32) -> u32 {
+        *state ^= *state << 13;
+        *state ^= *state >> 17;
+        *state ^= *state << 5;
+
+        *state
     }
 }

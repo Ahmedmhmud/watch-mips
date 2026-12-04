@@ -1,4 +1,23 @@
-#[derive(Debug, PartialEq, Eq)]
+use std::fmt;
+
+use crate::decode::DecodeError;
+use crate::opcodes::{FUNCT_ADD, FUNCT_AND, FUNCT_NOR, FUNCT_OR, FUNCT_SLT, FUNCT_SUB, FUNCT_XOR};
+
+/// The ALU operation requested by the control unit.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
+pub enum AluOp {
+    #[default]
+    Add,
+    Sub,
+    /// The operation is encoded in the R-type funct field.
+    Funct,
+    And,
+    Or,
+    Slt,
+}
+
+/// The concrete operation the ALU performs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum AluOperation {
     Add,
     Sub,
@@ -9,32 +28,47 @@ pub enum AluOperation {
     Slt,
 }
 
-pub fn alu_control(alu_op: u8, funct: u32) -> AluOperation {
-    match alu_op {
-        0b000 => AluOperation::Add,
-        0b001 => AluOperation::Sub,
+impl fmt::Display for AluOperation {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let name = match self {
+            Self::Add => "ADD",
+            Self::Sub => "SUB",
+            Self::And => "AND",
+            Self::Or => "OR",
+            Self::Nor => "NOR",
+            Self::Xor => "XOR",
+            Self::Slt => "SLT",
+        };
 
-        0b010 => {
-            // R-Type: determine operation using funct
-            match funct {
-                0x20 => AluOperation::Add,
-                0x22 => AluOperation::Sub,
-                0x24 => AluOperation::And,
-                0x25 => AluOperation::Or,
-                0x27 => AluOperation::Nor,
-                0x26 => AluOperation::Xor,
-                0x2A => AluOperation::Slt,
-
-                _ => panic!("Unsupported R-Type funct: {funct:#X}"),
-            }
-        }
-
-        0b011 => AluOperation::And,
-        0b100 => AluOperation::Or,
-        0b101 => AluOperation::Slt,
-
-        _ => panic!("Unsupported ALUOp: {alu_op:#05b}"),
+        f.write_str(name)
     }
+}
+
+/// Resolves the ALU operation from the control unit's `alu_op` and the funct field.
+///
+/// `funct` is ignored unless `alu_op` is [`AluOp::Funct`].
+pub fn alu_control(alu_op: AluOp, funct: u8) -> Result<AluOperation, DecodeError> {
+    let operation = match alu_op {
+        AluOp::Add => AluOperation::Add,
+        AluOp::Sub => AluOperation::Sub,
+        AluOp::And => AluOperation::And,
+        AluOp::Or => AluOperation::Or,
+        AluOp::Slt => AluOperation::Slt,
+
+        AluOp::Funct => match funct {
+            FUNCT_ADD => AluOperation::Add,
+            FUNCT_SUB => AluOperation::Sub,
+            FUNCT_AND => AluOperation::And,
+            FUNCT_OR => AluOperation::Or,
+            FUNCT_XOR => AluOperation::Xor,
+            FUNCT_NOR => AluOperation::Nor,
+            FUNCT_SLT => AluOperation::Slt,
+
+            other => return Err(DecodeError::UnsupportedFunct(other)),
+        },
+    };
+
+    Ok(operation)
 }
 
 #[cfg(test)]
@@ -43,33 +77,46 @@ mod tests {
 
     #[test]
     fn test_direct_operations() {
-        assert_eq!(alu_control(0b000, 0), AluOperation::Add);
-        assert_eq!(alu_control(0b001, 0), AluOperation::Sub);
-        assert_eq!(alu_control(0b011, 0), AluOperation::And);
-        assert_eq!(alu_control(0b100, 0), AluOperation::Or);
-        assert_eq!(alu_control(0b101, 0), AluOperation::Slt);
+        assert_eq!(alu_control(AluOp::Add, 0), Ok(AluOperation::Add));
+        assert_eq!(alu_control(AluOp::Sub, 0), Ok(AluOperation::Sub));
+        assert_eq!(alu_control(AluOp::And, 0), Ok(AluOperation::And));
+        assert_eq!(alu_control(AluOp::Or, 0), Ok(AluOperation::Or));
+        assert_eq!(alu_control(AluOp::Slt, 0), Ok(AluOperation::Slt));
+    }
+
+    #[test]
+    fn test_funct_is_ignored_for_direct_operations() {
+        assert_eq!(alu_control(AluOp::Add, FUNCT_SUB), Ok(AluOperation::Add));
+        assert_eq!(alu_control(AluOp::Slt, FUNCT_NOR), Ok(AluOperation::Slt));
     }
 
     #[test]
     fn test_r_type_operations() {
-        assert_eq!(alu_control(0b010, 0x20), AluOperation::Add);
-        assert_eq!(alu_control(0b010, 0x22), AluOperation::Sub);
-        assert_eq!(alu_control(0b010, 0x24), AluOperation::And);
-        assert_eq!(alu_control(0b010, 0x25), AluOperation::Or);
-        assert_eq!(alu_control(0b010, 0x27), AluOperation::Nor);
-        assert_eq!(alu_control(0b010, 0x26), AluOperation::Xor);
-        assert_eq!(alu_control(0b010, 0x2A), AluOperation::Slt);
+        assert_eq!(alu_control(AluOp::Funct, 0x20), Ok(AluOperation::Add));
+        assert_eq!(alu_control(AluOp::Funct, 0x22), Ok(AluOperation::Sub));
+        assert_eq!(alu_control(AluOp::Funct, 0x24), Ok(AluOperation::And));
+        assert_eq!(alu_control(AluOp::Funct, 0x25), Ok(AluOperation::Or));
+        assert_eq!(alu_control(AluOp::Funct, 0x27), Ok(AluOperation::Nor));
+        assert_eq!(alu_control(AluOp::Funct, 0x26), Ok(AluOperation::Xor));
+        assert_eq!(alu_control(AluOp::Funct, 0x2A), Ok(AluOperation::Slt));
     }
 
     #[test]
-    #[should_panic(expected = "Unsupported R-Type funct")]
     fn test_unsupported_funct() {
-        alu_control(0b010, 0x30);
+        assert_eq!(
+            alu_control(AluOp::Funct, 0x30),
+            Err(DecodeError::UnsupportedFunct(0x30))
+        );
     }
 
     #[test]
-    #[should_panic(expected = "Unsupported ALUOp")]
-    fn test_unsupported_alu_op() {
-        alu_control(0b110, 0);
+    fn test_display() {
+        assert_eq!(AluOperation::Add.to_string(), "ADD");
+        assert_eq!(AluOperation::Sub.to_string(), "SUB");
+        assert_eq!(AluOperation::And.to_string(), "AND");
+        assert_eq!(AluOperation::Or.to_string(), "OR");
+        assert_eq!(AluOperation::Nor.to_string(), "NOR");
+        assert_eq!(AluOperation::Xor.to_string(), "XOR");
+        assert_eq!(AluOperation::Slt.to_string(), "SLT");
     }
 }
