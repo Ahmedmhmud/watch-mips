@@ -10,6 +10,11 @@ impl Register {
         }
     }
 
+    /// Builds a register from the low five bits of a decoded field.
+    pub(crate) const fn from_bits(bits: u8) -> Register {
+        Register(bits & 0x1F)
+    }
+
     pub const fn index(self) -> u8 {
         self.0
     }

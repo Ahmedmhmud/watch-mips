@@ -65,6 +65,8 @@ impl std::fmt::Display for ParseError {
     }
 }
 
+impl std::error::Error for ParseError {}
+
 pub fn parse(input: &str) -> Result<Instruction, ParseError> {
     let src = normalize(input);
 
@@ -719,5 +721,21 @@ mod tests {
     fn rejects_syntax_errors() {
         let err = parse("add $t0, $t1,").unwrap_err();
         assert_eq!(err.kind, ParseErrorKind::SyntaxError);
+    }
+
+    #[test]
+    fn parses_trailing_hash_comment() {
+        assert_eq!(
+            parse("add $t0, $t1, $t2 # add two registers").unwrap(),
+            r(ROp::Add, 8, 9, 10)
+        );
+    }
+
+    #[test]
+    fn non_ascii_error_span_stays_within_input() {
+        let source = "add $t0, $t1, $t2 ✓";
+        let err = parse(source).unwrap_err();
+
+        assert!(err.span.end <= source.len(), "{err:?}");
     }
 }
