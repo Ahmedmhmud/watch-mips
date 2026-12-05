@@ -5,14 +5,53 @@
 .logo.typescript:hover {
   filter: drop-shadow(0 0 2em #2d79c7);
 }
+
+/* Every sized element includes its padding and border, so a `width: 100%`
+   input never spills out of its grid column. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 :root {
+  /* ================================================================
+     Color tokens
+     Change a value here once and it updates everywhere it is used.
+     ================================================================ */
+
+  /* Page */
+  --color-bg: #0a1220;        /* page background */
+  --color-text: #e7eef9;      /* main text */
+  --color-muted: #7b8aa5;     /* secondary text */
+  --color-border: #1d3557;    /* borders and dividers */
+  --color-accent: #38bdf8
+;    /* highlights and register names */
+
+  /* Register file */
+  --color-panel: #0d1729;    /* register file container */
+  --color-cell:  #101b30;      /* register cell background */
+  --color-flash: #1d4b6e;     /* start color of the update flash */
+  --color-on-accent: #071018; /* text on accent-colored buttons */
+  --color-danger: #f87171;    /* validation errors */
+
+  /* Code editor (instruction input) */
+  --color-code-op: #569cd6;      /* mnemonics: add, lw, beq ... */
+  --color-code-reg: #9cdcfe;     /* registers: $t0, $sp ... */
+  --color-code-num: #b5cea8;     /* numbers and immediates */
+  --color-code-comment: #6a9955; /* # comments */
+  --color-code-label: #dcdcaa;   /* label: definitions */
+
+  /* Typography */
+  --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+
   font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
   font-size: 16px;
   line-height: 24px;
   font-weight: 400;
 
-  color: #0f0f0f;
-  background-color: #f6f6f6;
+  color: var(--color-text);
+  background-color: var(--color-bg);
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -95,22 +134,544 @@ button {
   margin-right: 5px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color: #f6f6f6;
-    background-color: #2f2f2f;
+/* The app uses one dark palette on purpose, so there are no
+   prefers-color-scheme overrides here. Change the tokens in :root instead. */
+
+
+
+
+
+
+/* ------------------------------------------------------------------ */
+/* Layout shell                                                        */
+/* ------------------------------------------------------------------ */
+
+body {
+  margin: 0;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+/* Nav-bar-sized area for the title, pinned to the top-left. */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  min-height: 72px;
+  padding: 0.5rem 2rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.header h6 {
+  margin: 0;
+  font-size: 3.5em;
+  line-height: 1;
+  
+}
+
+.header h6 span {
+  margin-left: 0.5rem;
+  font-size: 0.7em;
+  color: var(--color-accent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Tabs                                                                */
+/* ------------------------------------------------------------------ */
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.tab {
+  appearance: none;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-muted);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: none;
+  transition:
+    color 120ms ease,
+    background 120ms ease,
+    border-color 120ms ease;
+}
+
+.tab:hover {
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+.tab[aria-selected="true"] {
+  color: var(--color-accent);
+  background: var(--color-cell);
+  border-color: var(--color-border);
+}
+
+.tab:active {
+  background: var(--color-cell);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Views                                                               */
+/* ------------------------------------------------------------------ */
+
+.views {
+  flex: 1;
+}
+
+.view {
+  padding: 1.5rem 2rem 2rem;
+}
+
+.view[hidden] {
+  display: none;
+}
+
+.panel-placeholder {
+  max-width: 640px;
+  padding: 2rem;
+  border: 1px dashed var(--color-border);
+  border-radius: 10px;
+  color: var(--color-muted);
+}
+
+.panel-placeholder h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+  color: var(--color-text);
+}
+
+.panel-placeholder p {
+  margin: 0.25rem 0;
+}
+
+.panel-placeholder__note {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  color: var(--color-accent);
+}
+
+.panel-placeholder code {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-code-reg);
+}
+
+.datapath__state {
+  display: block;
+  margin-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-accent);
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------ */
+/* Workspace: program (left) + registers (right) + control (bottom)    */
+/* ------------------------------------------------------------------ */
+
+.workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.workspace__top {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* Program / instruction panel */
+
+.program-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.panel-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-muted);
+}
+
+/* Code editor: transparent textarea over a highlighted copy of the text. */
+
+.code-editor {
+  display: flex;
+  height: 124px;
+  min-height: 92px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-panel);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.code-editor:focus-within {
+  outline: 1px solid var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.code-editor__gutter {
+  flex: none;
+  margin: 0;
+  padding: 0.85rem 0.55rem 0.85rem 0.85rem;
+  overflow: hidden;
+  border-right: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font: inherit;
+  line-height: inherit;
+  text-align: right;
+  user-select: none;
+  pointer-events: none;
+}
+
+.code-editor__surface {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+
+.code-editor__highlight,
+.code-editor__input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0.85rem 0.9rem;
+  border: 0;
+  font: inherit;
+  line-height: inherit;
+  tab-size: 4;
+  white-space: pre;
+}
+
+.code-editor__highlight {
+  overflow: hidden;
+  color: var(--color-text);
+  pointer-events: none;
+}
+
+.code-editor__highlight code {
+  font: inherit;
+  line-height: inherit;
+  white-space: inherit;
+}
+
+.code-editor__input {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  resize: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--color-text);
+  outline: none;
+  scrollbar-color: var(--color-border) transparent;
+  scrollbar-width: thin;
+}
+
+.code-editor__input::placeholder {
+  color: var(--color-muted);
+  opacity: 0.55;
+}
+
+.code-editor__input::selection {
+  background: rgba(56, 189, 248, 0.28);
+  color: transparent;
+}
+
+/* Token colors — all from :root tokens. */
+
+.tok-op {
+  color: var(--color-code-op);
+}
+
+.tok-reg {
+  color: var(--color-code-reg);
+}
+
+.tok-num {
+  color: var(--color-code-num);
+}
+
+.tok-comment {
+  color: var(--color-code-comment);
+  font-style: italic;
+}
+
+.tok-label {
+  color: var(--color-code-label);
+}
+
+.tok-punct {
+  color: var(--color-muted);
+}
+
+.program-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn {
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--color-text);
+}
+
+.btn--ghost:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.btn--primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.btn--primary:hover {
+  filter: brightness(1.1);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+  transform: none;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.program-status {
+  min-height: 1.2em;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.program-status.is-error {
+  color: var(--color-danger);
+}
+
+/* Control signals row */
+
+.control-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-panel);
+}
+
+.control-bar__title {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-muted);
+}
+
+.control-signals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.signal {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-cell);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.signal__name {
+  color: var(--color-muted);
+}
+
+.signal__value {
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Register file                                                       */
+/* ------------------------------------------------------------------ */
+
+.register-file {
+  text-align: left;
+}
+
+.register-file > h1 {
+  margin: 0 0 0.55rem;
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.register-grid {
+  display: grid;
+  /* 8 columns x 4 rows, filled row by row: 0-7, 8-15, ... */
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(4, auto);
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  font-family: var(--font-mono);
+  text-align: left;
+}
+
+.reg {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  padding: 0.4rem 0.45rem;
+  background: var(--color-cell);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+
+.reg__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.reg__index {
+  font-size: 0.72rem;
+  color: var(--color-muted);
+}
+
+.reg__name {
+  overflow: hidden;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reg__hex {
+  overflow: hidden;
+  font-size: clamp(0.6rem, 0.95vw, 0.74rem);
+  letter-spacing: 0.01em;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reg__dec {
+  overflow: hidden;
+  font-size: clamp(0.58rem, 0.9vw, 0.7rem);
+  color: var(--color-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reg.is-zero {
+  opacity: 0.75;
+}
+
+.reg.is-changed {
+  animation: reg-flash 700ms ease-out;
+}
+
+@keyframes reg-flash {
+  from {
+    background: var(--color-flash);
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-accent), 0 0 14px -3px var(--color-accent);
+  }
+  to {
+    background: var(--color-cell);
+    border-color: var(--color-border);
+    box-shadow: none;
+  }
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                          */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 1100px) {
+  .workspace__top {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .register-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .view {
+    padding: 1rem;
   }
 
-  a:hover {
-    color: #24c8db;
-  }
-
-  input,
-  button {
-    color: #ffffff;
-    background-color: #0f0f0f98;
-  }
-  button:active {
-    background-color: #0f0f0f69;
+  .register-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
