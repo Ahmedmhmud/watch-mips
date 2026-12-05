@@ -23,7 +23,7 @@ impl fmt::Display for DecodeError {
 impl std::error::Error for DecodeError {}
 
 /// The fields of a 32-bit instruction word, with no signedness applied.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
 pub struct Decoded {
     pub opcode: u8,
     pub rs: Register,
