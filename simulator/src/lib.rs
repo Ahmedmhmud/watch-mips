@@ -14,3 +14,4 @@ pub use encoder::{EncodeError, encode};
 pub use isa::{BranchOp, IOp, Instruction, ROp, Register};
 pub use mips::{clear, execute};
 pub use parser::{ParseError, ParseErrorKind, parse};
+pub use components::result::Snapshot;

@@ -5,3 +5,4 @@ pub mod memory;
 pub mod mux;
 pub mod register_file;
 pub mod sign_extend;
+pub mod result;

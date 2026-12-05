@@ -6,7 +6,7 @@ use crate::opcodes::{
 use super::alu_control::AluOp;
 
 /// What the branch comparator tests, if the instruction branches.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq,serde::Serialize)]
 pub enum BranchKind {
     #[default]
     None,
@@ -17,7 +17,7 @@ pub enum BranchKind {
 }
 
 /// How the 16-bit immediate is extended before it reaches the ALU.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize)]
 pub enum ImmExt {
     #[default]
     Sign,
@@ -25,7 +25,7 @@ pub enum ImmExt {
 }
 
 /// Control signals derived from the opcode.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize)]
 pub struct ControlSignals {
     pub reg_dst: bool,
     pub alu_src: bool,
