@@ -1,7 +1,7 @@
 use serde::Serialize;
 
-use crate::decode::Decoded;
 use super::control_unit::ControlSignals;
+use crate::decode::Decoded;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Snapshot {

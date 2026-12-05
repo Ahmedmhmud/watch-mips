@@ -6,7 +6,7 @@ use crate::opcodes::{
 use super::alu_control::AluOp;
 
 /// What the branch comparator tests, if the instruction branches.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq,serde::Serialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize)]
 pub enum BranchKind {
     #[default]
     None,
