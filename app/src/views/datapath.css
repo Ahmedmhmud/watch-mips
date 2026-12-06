@@ -1,0 +1,352 @@
+/**
+ * Datapath view styles.
+ *
+ * App-wide tokens (page colors, fonts) stay in styles.css. The diagram palette
+ * and every visual rule for the datapath live here, scoped to `.datapath`.
+ */
+
+.datapath {
+  /* ----------------------------------------------------------------
+     Diagram palette
+     ---------------------------------------------------------------- */
+
+  /* Blocks */
+  --dp-component-fill: #0d1b31;
+  --dp-component-stroke: #3b82f6;
+  --dp-component-glow: rgba(59, 130, 246, 0.28);
+
+  --dp-control-fill: #092a23;
+  --dp-control-stroke: #34d399;
+  --dp-control-glow: rgba(52, 211, 153, 0.3);
+
+  --dp-alu-fill: #2a1a08;
+  --dp-alu-stroke: #fbbf24;
+  --dp-alu-glow: rgba(251, 191, 36, 0.28);
+
+  --dp-adder-fill: #0b223a;
+  --dp-adder-stroke: #38bdf8;
+  --dp-adder-glow: rgba(56, 189, 248, 0.3);
+
+  --dp-mux-fill: #2a210c;
+  --dp-mux-stroke: #f59e0b;
+  --dp-mux-glow: rgba(245, 158, 11, 0.3);
+
+  --dp-shift-fill: #1c1538;
+  --dp-shift-stroke: #a78bfa;
+  --dp-shift-glow: rgba(167, 139, 250, 0.3);
+
+  --dp-gate-fill: #2a121b;
+  --dp-gate-stroke: #fb7185;
+  --dp-gate-glow: rgba(251, 113, 133, 0.3);
+
+  /* Labels */
+  --dp-text: #e2e8f0;
+  --dp-text-small: #cbd5e1;
+  --dp-text-signal: #7dd3fc;
+
+  /* Wires */
+  --dp-wire: #52627a;
+  --dp-wire-control: #3b82f6;
+  --dp-wire-hover: #cbd5e1;
+  --dp-junction: #94a3b8;
+
+  /* Active state */
+  --dp-active-wire: #5eead4;
+  --dp-active-wire-glow: rgba(45, 212, 191, 0.6);
+  --dp-active-control: #7dd3fc;
+  --dp-active-control-glow: rgba(56, 189, 248, 0.6);
+  --dp-active-fill: #0b3b2d;
+  --dp-active-stroke: #34d399;
+  --dp-active-glow: rgba(52, 211, 153, 0.55);
+  --dp-active-text: #d1fae5;
+  --dp-pulse-from-fill: #0a3529;
+  --dp-pulse-from-stroke: #2dd4bf;
+  --dp-pulse-to-fill: #115e45;
+  --dp-pulse-to-stroke: #6ee7b7;
+
+  /* ----------------------------------------------------------------
+     Panel
+     ---------------------------------------------------------------- */
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: clamp(0.5rem, 1.2vw, 1rem);
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.16);
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse 70% 65% at 18% 0%, rgba(56, 189, 248, 0.12), transparent 62%),
+    radial-gradient(ellipse 60% 60% at 88% 100%, rgba(129, 140, 248, 0.1), transparent 62%),
+    linear-gradient(180deg, #081221 0%, #060d18 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 0 90px rgba(2, 6, 23, 0.55),
+    0 0 38px -18px rgba(56, 189, 248, 0.35),
+    0 24px 60px -32px rgba(0, 0, 0, 0.95);
+}
+
+/* Blueprint grid behind the drawing. */
+.datapath::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 28%, transparent 82%);
+  mask-image: radial-gradient(ellipse at 50% 45%, #000 28%, transparent 82%);
+  pointer-events: none;
+}
+
+/* Inner HUD frame. */
+.datapath::after {
+  content: "";
+  position: absolute;
+  inset: 0.4rem;
+  z-index: 0;
+  border: 1px solid rgba(125, 211, 252, 0.09);
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+#datapath {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 74vh;
+  user-select: none;
+}
+
+#view-datapath {
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Optional status line below the diagram. */
+.datapath__state {
+  display: block;
+  margin-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-accent);
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------ */
+/* Components                                                          */
+/* ------------------------------------------------------------------ */
+
+.component,
+.mux,
+.gate,
+.adder,
+.shift,
+.alu,
+.control {
+  transition:
+    fill 160ms ease,
+    stroke 160ms ease,
+    filter 160ms ease;
+}
+
+.component {
+  fill: var(--dp-component-fill);
+  stroke: var(--dp-component-stroke);
+  stroke-width: 2;
+  filter:
+    drop-shadow(0 2px 4px rgba(2, 6, 23, 0.75))
+    drop-shadow(0 0 7px var(--dp-component-glow));
+}
+
+.control {
+  fill: var(--dp-control-fill);
+  stroke: var(--dp-control-stroke);
+  filter:
+    drop-shadow(0 2px 4px rgba(2, 6, 23, 0.75))
+    drop-shadow(0 0 8px var(--dp-control-glow));
+}
+
+.alu {
+  fill: var(--dp-alu-fill);
+  stroke: var(--dp-alu-stroke);
+  filter:
+    drop-shadow(0 2px 4px rgba(2, 6, 23, 0.75))
+    drop-shadow(0 0 8px var(--dp-alu-glow));
+}
+
+.adder {
+  fill: var(--dp-adder-fill);
+  stroke: var(--dp-adder-stroke);
+  filter:
+    drop-shadow(0 2px 4px rgba(2, 6, 23, 0.75))
+    drop-shadow(0 0 8px var(--dp-adder-glow));
+}
+
+.mux {
+  fill: var(--dp-mux-fill);
+  stroke: var(--dp-mux-stroke);
+  stroke-width: 2;
+  filter:
+    drop-shadow(0 2px 4px rgba(2, 6, 23, 0.75))
+    drop-shadow(0 0 8px var(--dp-mux-glow));
+}
+
+.shift {
+  fill: var(--dp-shift-fill);
+  stroke: var(--dp-shift-stroke);
+  filter:
+    drop-shadow(0 2px 4px rgba(2, 6, 23, 0.75))
+    drop-shadow(0 0 8px var(--dp-shift-glow));
+}
+
+.gate {
+  fill: var(--dp-gate-fill);
+  stroke: var(--dp-gate-stroke);
+  stroke-width: 2;
+  filter:
+    drop-shadow(0 2px 4px rgba(2, 6, 23, 0.75))
+    drop-shadow(0 0 8px var(--dp-gate-glow));
+}
+
+/* ------------------------------------------------------------------ */
+/* Text labels                                                        */
+/* ------------------------------------------------------------------ */
+
+.component-text {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  fill: var(--dp-text);
+}
+
+.small-text {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  fill: var(--dp-text-small);
+}
+
+.signal-text {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 500;
+  fill: var(--dp-text-signal);
+}
+
+/* ------------------------------------------------------------------ */
+/* Wires                                                              */
+/* ------------------------------------------------------------------ */
+
+.wire {
+  fill: none;
+  stroke: var(--dp-wire);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+  transition:
+    stroke 140ms ease,
+    stroke-width 140ms ease,
+    opacity 140ms ease;
+}
+
+.wire-ctrl {
+  stroke: var(--dp-wire-control);
+  opacity: 0.95;
+}
+
+.wire:hover {
+  stroke: var(--dp-wire-hover);
+  stroke-width: 3.5;
+  opacity: 1;
+}
+
+.junction {
+  fill: var(--dp-junction);
+  filter: drop-shadow(0 0 2px rgba(148, 163, 184, 0.65));
+}
+
+/* ------------------------------------------------------------------ */
+/* Active wires                                                       */
+/* ------------------------------------------------------------------ */
+
+.wire.active {
+  stroke: var(--dp-active-wire);
+  stroke-width: 4;
+  opacity: 1;
+  stroke-dasharray: 12 8;
+  animation: dp-dash 0.55s linear infinite;
+  filter:
+    drop-shadow(0 0 3px var(--dp-active-wire-glow))
+    drop-shadow(0 0 9px var(--dp-active-wire-glow));
+}
+
+.wire-ctrl.active {
+  stroke: var(--dp-active-control);
+  filter:
+    drop-shadow(0 0 3px var(--dp-active-control-glow))
+    drop-shadow(0 0 9px var(--dp-active-control-glow));
+}
+
+@keyframes dp-dash {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Active components                                                  */
+/* ------------------------------------------------------------------ */
+
+g.active .component,
+g.active .mux,
+g.active .gate {
+  fill: var(--dp-active-fill);
+  stroke: var(--dp-active-stroke);
+  stroke-width: 3;
+  filter:
+    drop-shadow(0 0 5px var(--dp-active-glow))
+    drop-shadow(0 0 14px var(--dp-active-glow));
+  animation: dp-pulse 0.9s ease-in-out infinite alternate;
+}
+
+g.active .component-text,
+g.active .small-text {
+  fill: var(--dp-active-text);
+}
+
+@keyframes dp-pulse {
+  from {
+    fill: var(--dp-pulse-from-fill);
+    stroke: var(--dp-pulse-from-stroke);
+    filter: drop-shadow(0 0 4px var(--dp-active-glow));
+  }
+
+  to {
+    fill: var(--dp-pulse-to-fill);
+    stroke: var(--dp-pulse-to-stroke);
+    filter: drop-shadow(0 0 14px var(--dp-active-glow));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wire.active,
+  g.active .component,
+  g.active .mux,
+  g.active .gate {
+    animation: none;
+  }
+}

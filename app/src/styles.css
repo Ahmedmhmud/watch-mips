@@ -275,15 +275,6 @@ body {
   color: var(--color-code-reg);
 }
 
-.datapath__state {
-  display: block;
-  margin-top: 0.75rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--color-accent);
-  overflow-wrap: anywhere;
-}
-
 /* ------------------------------------------------------------------ */
 /* Workspace: program (left) + registers (right) + control (bottom)    */
 /* ------------------------------------------------------------------ */
@@ -675,3 +666,5 @@ body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Datapath-specific styles live in src/views/datapath.css. */

@@ -7,18 +7,16 @@
  *   - The "Datapath" tab only toggles the `hidden` attribute of
  *     `#view-datapath`. The tab button does not send anything here.
  *
- * Work inside this file:
- *   1. STEP 1 — replace the placeholder markup with the real diagram.
- *   2. STEP 2 — keep references to the elements that change.
- *   3. STEP 3 — toggle classes / text in `update(state)`.
- *
- * Values always come from outside: the data layer calls `update({ pc, signals })`.
+ * Values always come from outside: the data layer calls `update({ activeWires, activeComponents })`
  * This file never calls Tauri and never reads the DOM for data.
  *
  * Until the data layer is connected, test it from the browser console:
  *
- *   datapath.update({ pc: 0x00400000, signals: { regWrite: 1, aluSrc: 0 } })
+ *   datapath.update({activeComponents: ["pc", "alu"], activeWires: ["pc-imem"] })
  */
+
+import "./datapath.css";
+import svgDP from "../assets/datapath.svg?raw";
 
 export interface DatapathState {
   /** Program counter, unsigned 32-bit. */
@@ -38,6 +36,126 @@ export interface DatapathView {
   update(state: DatapathState): void;
 }
 
+// ───────────────────────── mock data for testing ─────────────────────────
+// This is what the backend should send for each instruction.
+// The names are the ids of the SVG elements.
+
+const R_TYPE: DatapathState = {
+  activeComponents: [
+    "pc", "instruction-memory", "add-pc4", "control", "pcsrc-mux", "jump-mux",
+    "registers", "alu", "alu-control", "alusrc-mux", "regdst-mux", "memtoreg-mux",
+  ],
+  activeWires: [
+    "pc-imem", "pc-add4", "const4", "add4-pcsrc", "instr-ctrl", "pcsrc-jump", "jump-pc",
+    "instr-rr1", "instr-rr2", "rd1-alu", "instr-aluctl", "aluop", "alu-ctrl",
+    "alusrc", "mux-alu", "rd2-mux",
+    "regdst", "regwrite", "memtoreg", "regdst-wr", "writeback",
+    "instr-mux1", "alu-memtoreg",
+  ],
+};
+
+const I_TYPE: DatapathState = {
+  activeComponents: [
+    "pc", "instruction-memory", "add-pc4", "control", "pcsrc-mux", "jump-mux",
+    "registers", "alu", "alu-control", "alusrc-mux", "sign-extend",
+    "regdst-mux", "memtoreg-mux",
+  ],
+  activeWires: [
+    "pc-imem", "pc-add4", "const4", "add4-pcsrc", "instr-ctrl", "pcsrc-jump", "jump-pc",
+    "instr-rr1", "instr-rr2", "rd1-alu", "instr-aluctl", "aluop", "alu-ctrl",
+    "alusrc", "mux-alu", "sign-mux", "instr-sign",
+    "regdst", "regwrite", "memtoreg", "regdst-wr", "writeback",
+    "instr-mux0", "alu-memtoreg",
+  ],
+};
+
+const LW: DatapathState = {
+  activeComponents: [
+    "pc", "instruction-memory", "add-pc4", "control", "pcsrc-mux", "jump-mux",
+    "registers", "alu", "alu-control", "alusrc-mux", "sign-extend",
+    "data-memory", "regdst-mux", "memtoreg-mux",
+  ],
+  activeWires: [
+    "pc-imem", "pc-add4", "const4", "add4-pcsrc", "instr-ctrl", "pcsrc-jump", "jump-pc",
+    "instr-rr1", "instr-rr2", "rd1-alu", "instr-aluctl", "aluop", "alu-ctrl",
+    "alusrc", "mux-alu", "sign-mux", "instr-sign",
+    "alu-dm", "memread", "dm-memtoreg",
+    "regdst", "regwrite", "memtoreg", "regdst-wr", "writeback",
+    "instr-mux0",
+  ],
+};
+
+const SW: DatapathState = {
+  activeComponents: [
+    "pc", "instruction-memory", "add-pc4", "control", "pcsrc-mux", "jump-mux",
+    "registers", "alu", "alu-control", "alusrc-mux", "sign-extend", "data-memory",
+  ],
+  activeWires: [
+    "pc-imem", "pc-add4", "const4", "add4-pcsrc", "instr-ctrl", "pcsrc-jump", "jump-pc",
+    "instr-rr1", "instr-rr2", "rd1-alu", "instr-aluctl", "aluop", "alu-ctrl",
+    "alusrc", "mux-alu", "sign-mux", "instr-sign",
+    "alu-dm", "memwrite", "rd2-dm",
+  ],
+};
+
+// beq or bne when the branch is taken
+const BRANCH_TAKEN: DatapathState = {
+  activeComponents: [
+    "pc", "instruction-memory", "add-pc4", "control", "pcsrc-mux", "jump-mux",
+    "registers", "alu", "alu-control", "alusrc-mux", "sign-extend",
+    "shift-branch", "add-branch", "and-gate",
+  ],
+  activeWires: [
+    "pc-imem", "pc-add4", "const4", "add4-pcsrc", "instr-ctrl", "pcsrc-jump", "jump-pc",
+    "instr-rr1", "instr-rr2", "rd1-alu", "instr-aluctl", "aluop", "alu-ctrl",
+    "alusrc", "mux-alu", "rd2-mux", "instr-sign",
+    "sign-shift", "shiftbr-add", "add4-branch", "add-pcsrc", "zero-and", "branch",
+    "and-pcsrc",
+  ],
+};
+
+// same, but the branch is not taken (the AND gate still works, but its
+// output does not reach the PCSrc mux)
+const BRANCH_NOT_TAKEN: DatapathState = {
+  activeComponents: BRANCH_TAKEN.activeComponents,
+  activeWires: (BRANCH_TAKEN.activeWires ?? []).filter((w) => w !== "and-pcsrc"),
+};
+
+const JUMP: DatapathState = {
+  activeComponents: [
+    "pc", "instruction-memory", "add-pc4", "control", "pcsrc-mux", "jump-mux",
+    "shift-jump",
+  ],
+  activeWires: [
+    "pc-imem", "pc-add4", "const4", "add4-pcsrc", "instr-ctrl", "pcsrc-jump", "jump-pc",
+    "instr-jump", "shiftj-mux", "jump",
+  ],
+};
+
+export const MOCKS: Record<string, DatapathState> = {
+  add: R_TYPE,
+  sub: R_TYPE,
+  and: R_TYPE,
+  or: R_TYPE,
+  xor: R_TYPE,
+  nor: R_TYPE,
+  slt: R_TYPE,
+
+  addi: I_TYPE,
+  andi: I_TYPE,
+  ori: I_TYPE,
+  slti: I_TYPE,
+
+  lw: LW,
+  sw: SW,
+
+  beq: BRANCH_TAKEN,
+  bne: BRANCH_TAKEN,
+  beq_not_taken: BRANCH_NOT_TAKEN,
+
+  j: JUMP,
+};
+
 /**
  * Build the datapath view inside `container`. Called once from `main.ts`.
  */
@@ -47,55 +165,61 @@ export function createDatapath(container: HTMLElement): DatapathView {
   const root = document.createElement("div");
   root.className = "datapath";
 
-  // ── STEP 1: draw the diagram here ─────────────────────────────────────
-  // Replace the placeholder markup below with your SVG / HTML.
-  // Give every element you will update a stable hook:
-  //   <g data-part="pc"> ... </g>
-  //   <path data-wire="reg-write" ... />
-  root.innerHTML = `
-    <div class="panel-placeholder">
-      <h2>Datapath — work area</h2>
-      <p>This panel is already wired to the Datapath tab and stays alive while hidden.</p>
-      <p class="panel-placeholder__note">
-        Replace this block with the diagram, then update it from
-        <code>update(state)</code>. Test from the console:<br />
-        <code>datapath.update({ pc: 0x00400000, signals: { regWrite: 1 } })</code>
-      </p>
-      <output class="datapath__state" aria-live="polite"></output>
-    </div>
-  `;
+  root.innerHTML = svgDP;
   container.append(root);
 
-  // ── STEP 2: cache the elements you will update ────────────────────────
-  // Example:
-  //   const pcLabel = root.querySelector<SVGTextElement>("[data-part='pc'] text");
-  const stateLine = root.querySelector<HTMLOutputElement>(".datapath__state");
 
-  // ── STEP 3: react to values here ──────────────────────────────────────
-  // `state.pc` and `state.signals` are written by the data layer.
-  // Example:
-  //   pcLabel.textContent = formatPc(state.pc);
-  //   root.querySelector('[data-wire="reg-write"]')
-  //     ?.classList.toggle("is-active", Number(state.signals?.regWrite) === 1);
-  function update(state: DatapathState): void {
-    // The demo line below only proves that data reaches the view.
-    if (!stateLine) {
-      return;
-    }
-
-    const pc =
-      state.pc === undefined
-        ? "—"
-        : `0x${(state.pc >>> 0).toString(16).toUpperCase().padStart(8, "0")}`;
-
-    const signals = Object.entries(state.signals ?? {})
-      .map(([name, value]) => `${name}=${value}`)
-      .join(" ");
-
-    stateLine.textContent = `pc: ${pc}${signals ? ` · ${signals}` : ""}`;
+  // remove active class from everything in the drawing
+  function clearAll(): void {
+    root
+      .querySelectorAll(".active")
+      .forEach((el) => el.classList.remove("active"));
   }
 
-  update({});
+  // activate SVG elements by their ID
+  function turnOn(ids: string[]): void {
+    ids.forEach((id) => {
+      const el = root.querySelector(`[id="${id}"]`);
+
+      if (el) {
+        el.classList.add("active");
+      } else {
+        console.warn("ID not found:", id);
+      }
+    });
+  }
+
+  const delay = (ms: number) =>
+    new Promise((resolve) => setTimeout(resolve, ms));
+
+  let currentRun = 0;
+
+  async function render(
+    components: string[],
+    wires: string[]
+  ): Promise<void> {
+    const run = ++currentRun;
+
+    clearAll();
+
+    await delay(300);
+
+    if (run !== currentRun) return;
+
+    turnOn(components);
+    turnOn(wires);
+  }
+
+  function update(state: DatapathState): void {
+    // nothing to draw (for example only pc was sent), keep what is on screen
+    if (state.activeComponents === undefined && state.activeWires === undefined) {
+      return;
+    }
+    void render(
+      state.activeComponents ?? [],
+      state.activeWires ?? []
+    );
+  }
 
   return { element: root, update };
 }
