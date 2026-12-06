@@ -237,14 +237,6 @@ body {
   flex: 1;
 }
 
-.view {
-  padding: 1.5rem 2rem 2rem;
-}
-
-.view[hidden] {
-  display: none;
-}
-
 .panel-placeholder {
   max-width: 640px;
   padding: 2rem;
@@ -276,20 +268,30 @@ body {
 }
 
 /* ------------------------------------------------------------------ */
-/* Workspace: program (left) + registers (right) + control (bottom)    */
+/* Workspace: persistent tools (left) + switchable panels (right)      */
 /* ------------------------------------------------------------------ */
 
 .workspace {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.workspace__top {
   display: grid;
-  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
   gap: 1.5rem;
   align-items: start;
+  padding: 1.5rem 2rem 2rem;
+}
+
+.workspace__side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.workspace__stage {
+  min-width: 0;
+}
+
+.workspace__panel[hidden] {
+  display: none;
 }
 
 /* Program / instruction panel */
@@ -493,16 +495,17 @@ body {
 
 .control-bar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.25rem;
-  padding: 0.75rem 1rem;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.85rem;
   border: 1px solid var(--color-border);
   border-radius: 10px;
   background: var(--color-panel);
 }
 
 .control-bar__title {
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--color-border);
   font-size: 0.72rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -511,9 +514,8 @@ body {
 }
 
 .control-signals {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  display: grid;
+  gap: 0.3rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -522,8 +524,9 @@ body {
 .signal {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.3rem 0.6rem;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.3rem 0.55rem;
   border: 1px solid var(--color-border);
   border-radius: 6px;
   background: var(--color-cell);
@@ -545,6 +548,10 @@ body {
 /* ------------------------------------------------------------------ */
 
 .register-file {
+  width: 100%;
+  max-width: 900px;
+  margin-inline: auto;
+  overflow-x: auto;
   text-align: left;
 }
 
@@ -557,9 +564,10 @@ body {
 
 .register-grid {
   display: grid;
-  /* 8 columns x 4 rows, filled row by row: 0-7, 8-15, ... */
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  grid-template-rows: repeat(4, auto);
+  /* 4 columns x 8 rows, filled row by row: 0-3, 4-7, ... */
+  grid-template-columns: repeat(4, minmax(72px, 1fr));
+  grid-template-rows: repeat(8, auto);
+  min-width: 680px;
   gap: 0.5rem;
   padding: 0.75rem;
   background: var(--color-panel);
@@ -595,28 +603,49 @@ body {
 
 .reg__name {
   overflow: hidden;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--color-accent);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #7dd3fc;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .reg__hex {
   overflow: hidden;
-  font-size: clamp(0.6rem, 0.95vw, 0.74rem);
-  letter-spacing: 0.01em;
-  color: var(--color-text);
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  font-size: clamp(0.66rem, 1vw, 0.8rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+  color: #eaf7ff;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .reg__dec {
   overflow: hidden;
-  font-size: clamp(0.58rem, 0.9vw, 0.7rem);
-  color: var(--color-muted);
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  font-size: clamp(0.62rem, 0.95vw, 0.74rem);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: #a9bfd9;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.reg__dec::before {
+  content: "dec ";
+  font-size: 0.82em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #6f849f;
+  text-transform: uppercase;
 }
 
 .reg.is-zero {
@@ -646,24 +675,15 @@ body {
 /* ------------------------------------------------------------------ */
 
 @media (max-width: 1100px) {
-  .workspace__top {
+  .workspace {
     grid-template-columns: 1fr;
   }
 }
 
-@media (max-width: 900px) {
-  .register-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 560px) {
-  .view {
+  .workspace {
+    gap: 1rem;
     padding: 1rem;
-  }
-
-  .register-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
