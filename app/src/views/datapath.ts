@@ -15,6 +15,7 @@
  *   datapath.update({activeComponents: ["pc", "alu"], activeWires: ["pc-imem"] })
  */
 
+import "./datapath.css";
 import svgDP from "../assets/datapath.svg?raw";
 
 export interface DatapathState {
