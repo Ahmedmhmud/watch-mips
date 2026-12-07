@@ -6,3 +6,4 @@ pub mod mux;
 pub mod register_file;
 pub mod result;
 pub mod sign_extend;
+pub mod instruction_mem;

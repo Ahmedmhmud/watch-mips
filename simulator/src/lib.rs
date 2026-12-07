@@ -14,6 +14,7 @@ pub use components::mux::mux2;
 pub use components::register_file::RegisterFile;
 pub use components::result::Snapshot;
 pub use components::sign_extend::sign_extend;
+pub use components::instruction_mem::InstructionMem;
 pub use decode::{DecodeError, Decoded, decode};
 pub use encoder::{EncodeError, encode};
 pub use isa::{BranchOp, IOp, Instruction, ROp, Register};
