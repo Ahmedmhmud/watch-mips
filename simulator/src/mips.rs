@@ -1,5 +1,9 @@
 use std::fmt;
 
+use crate::active_components::active_components;
+use crate::asm::decode::{DecodeError, decode};
+use crate::asm::encoder::{EncodeError, encode};
+use crate::asm::parser::parse;
 use crate::components::alu::alu;
 use crate::components::alu_control::alu_control;
 use crate::components::control_unit::{BranchKind, ImmExt, control_unit};
@@ -9,9 +13,6 @@ use crate::components::mux::mux2;
 use crate::components::register_file::RegisterFile;
 use crate::components::result::Snapshot;
 use crate::components::sign_extend::sign_extend;
-use crate::decode::{DecodeError, decode};
-use crate::encoder::{EncodeError, encode};
-use crate::parser::parse;
 use crate::wires;
 
 /// Errors produced while executing one instruction.
@@ -147,6 +148,7 @@ impl Cpu {
         self.pc = next_pc;
 
         let active_wires = wires::active_wires(&control_signals, taken);
+        let active_components = active_components(&control_signals);
 
         Ok(Snapshot {
             decoded,
@@ -157,7 +159,7 @@ impl Cpu {
             next_pc,
             registers: self.register_file.registers(),
             active_wires,
-            active_components: Vec::new(),
+            active_components,
         })
     }
 
@@ -298,6 +300,12 @@ mod tests {
 
         assert!(snapshot.active_wires.iter().any(|wire| wire == "and-pcsrc"));
         assert!(snapshot.active_wires.iter().any(|wire| wire == "branch"));
+        assert!(
+            snapshot
+                .active_components
+                .iter()
+                .any(|component| component == "and-gate")
+        );
     }
 
     #[test]

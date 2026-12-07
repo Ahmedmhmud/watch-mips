@@ -1,4 +1,4 @@
-use crate::decode::DecodeError;
+use crate::asm::decode::DecodeError;
 use crate::opcodes::{
     OP_ADDI, OP_ANDI, OP_BEQ, OP_BNE, OP_J, OP_LW, OP_ORI, OP_R_TYPE, OP_SLTI, OP_SW,
 };

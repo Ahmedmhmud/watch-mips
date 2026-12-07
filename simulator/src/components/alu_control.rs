@@ -1,6 +1,6 @@
 use std::fmt;
 
-use crate::decode::DecodeError;
+use crate::asm::decode::DecodeError;
 use crate::opcodes::{FUNCT_ADD, FUNCT_AND, FUNCT_NOR, FUNCT_OR, FUNCT_SLT, FUNCT_SUB, FUNCT_XOR};
 
 /// The ALU operation requested by the control unit.
