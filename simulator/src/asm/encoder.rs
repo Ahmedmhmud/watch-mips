@@ -146,9 +146,9 @@ fn encode_jump(target: u32, pc: u32) -> Result<u32, EncodeError> {
 #[cfg(test)]
 mod tests {
     use super::{EncodeError, encode};
-    use crate::decode::decode;
+    use crate::asm::decode::decode;
+    use crate::asm::parser::parse;
     use crate::isa::{BranchOp, IOp, Instruction, Register};
-    use crate::parser::parse;
 
     fn asm(source: &str, pc: u32) -> u32 {
         encode(parse(source).unwrap(), pc).unwrap()

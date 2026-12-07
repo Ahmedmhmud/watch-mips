@@ -2,8 +2,6 @@
  * Bridge between the UI and the Rust simulator, through Tauri commands.
  *
  * All `invoke` calls live here so the UI code never talks to Tauri directly.
- * Only `parse` exists on the backend so far; `execute` / `reset` still need to
- * be added in `app/src-tauri/src/lib.rs`.
  */
 
 import { invoke } from "@tauri-apps/api/core";
@@ -21,4 +19,70 @@ import { invoke } from "@tauri-apps/api/core";
  */
 export async function parseInstruction(input: string): Promise<string | null> {
   return invoke<string | null>("parse", { input });
+}
+
+export type BranchKind = "None" | "Eq" | "Ne";
+export type AluOp = "Add" | "Sub" | "Funct" | "And" | "Or" | "Slt";
+export type ImmExt = "Sign" | "Zero";
+
+/** Fields of the instruction word, as decoded by the backend. */
+export interface DecodedInstruction {
+  opcode: number;
+  rs: number;
+  rt: number;
+  rd: number;
+  funct: number;
+  imm16: number;
+  addr26: number;
+}
+
+export interface ControlSignals {
+  reg_dst: boolean;
+  alu_src: boolean;
+  mem_to_reg: boolean;
+  reg_write: boolean;
+  mem_read: boolean;
+  mem_write: boolean;
+  branch: BranchKind;
+  jump: boolean;
+  alu_op: AluOp;
+  ext: ImmExt;
+}
+
+/** One simulation step, returned by the `execute` command. */
+export interface Snapshot {
+  decoded: DecodedInstruction;
+  control_signals: ControlSignals;
+  alu_result: number;
+  memory_output: number;
+  write_back_data: number;
+  next_pc: number;
+  registers: number[];
+  active_wires: string[];
+  active_components: string[];
+}
+
+/**
+ * Execute one instruction and return the resulting datapath snapshot.
+ *
+ * Contract (matches the Rust command):
+ *   command:   execute
+ *   arguments: { input: string }
+ *   returns:   Snapshot
+ *
+ * The backend assumes the input is valid; call `parseInstruction` first.
+ */
+export async function executeInstruction(input: string): Promise<Snapshot> {
+  return invoke<Snapshot>("execute", { input });
+}
+
+/**
+ * Reset the CPU, registers, and memories.
+ *
+ * Contract (matches the Rust command):
+ *   command:   clear
+ *   arguments: none
+ */
+export async function clearSimulator(): Promise<void> {
+  return invoke<void>("clear");
 }

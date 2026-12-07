@@ -1,6 +1,7 @@
 pub mod alu;
 pub mod alu_control;
 pub mod control_unit;
+pub mod instruction_mem;
 pub mod memory;
 pub mod mux;
 pub mod register_file;
