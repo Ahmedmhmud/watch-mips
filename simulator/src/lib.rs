@@ -5,6 +5,7 @@ mod isa;
 mod mips;
 mod opcodes;
 pub mod parser;
+mod wires;
 
 pub use components::alu::{AluResult, alu};
 pub use components::alu_control::{AluOp, AluOperation, alu_control};
@@ -20,3 +21,4 @@ pub use encoder::{EncodeError, encode};
 pub use isa::{BranchOp, IOp, Instruction, ROp, Register};
 pub use mips::{Cpu, ExecuteError};
 pub use parser::{ParseError, ParseErrorKind, parse};
+pub use wires::active_wires;

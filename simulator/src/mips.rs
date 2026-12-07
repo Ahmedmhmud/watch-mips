@@ -12,6 +12,7 @@ use crate::components::sign_extend::sign_extend;
 use crate::decode::{DecodeError, decode};
 use crate::encoder::{EncodeError, encode};
 use crate::parser::parse;
+use crate::wires;
 
 /// Errors produced while executing one instruction.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -145,6 +146,8 @@ impl Cpu {
             .write(write_reg, write_back_data, control_signals.reg_write);
         self.pc = next_pc;
 
+        let active_wires = wires::active_wires(&control_signals, taken);
+
         Ok(Snapshot {
             decoded,
             control_signals,
@@ -153,7 +156,7 @@ impl Cpu {
             write_back_data,
             next_pc,
             registers: self.register_file.registers(),
-            active_wires: Vec::new(),
+            active_wires,
             active_components: Vec::new(),
         })
     }
@@ -285,6 +288,16 @@ mod tests {
 
         assert_eq!(snapshot.next_pc, 0x0040_0000);
         assert_eq!(cpu.pc(), 0x0040_0000);
+    }
+
+    #[test]
+    fn snapshot_contains_active_datapath_wires() {
+        let mut cpu = cpu_with(&[(8, 1), (9, 1)]);
+
+        let snapshot = cpu.execute("beq $t0, $t1, 8").unwrap();
+
+        assert!(snapshot.active_wires.iter().any(|wire| wire == "and-pcsrc"));
+        assert!(snapshot.active_wires.iter().any(|wire| wire == "branch"));
     }
 
     #[test]
