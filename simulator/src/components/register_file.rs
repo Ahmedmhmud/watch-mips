@@ -21,4 +21,8 @@ impl RegisterFile {
             self.registers[reg.index() as usize] = value;
         }
     }
+
+    pub fn registers(&self) -> [u32; 32] {
+        self.registers
+    }
 }

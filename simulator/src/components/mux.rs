@@ -1,3 +1,3 @@
-pub fn mux2(sel: bool, a: u32, b: u32) -> u32 {
+pub fn mux2<T>(sel: bool, a: T, b: T) -> T {
     if sel { b } else { a }
 }
