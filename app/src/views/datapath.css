@@ -350,3 +350,95 @@ g.active .small-text {
     animation: none;
   }
 }
+
+/* >>> BEGIN: dim inactive datapath elements */
+.datapath.has-active #datapath .wire:not(.active) {
+  opacity: 0.2;
+}
+
+.datapath.has-active #datapath g:not(.active) > .component,
+.datapath.has-active #datapath g:not(.active) > .mux,
+.datapath.has-active #datapath g:not(.active) > .gate {
+  opacity: 0.25;
+}
+
+.datapath.has-active #datapath g.active > .component,
+.datapath.has-active #datapath g.active > .mux,
+.datapath.has-active #datapath g.active > .gate {
+  opacity: 1;
+}
+/* <<< END: dim inactive datapath elements */
+
+/* >>> BEGIN: brighten active datapath elements */
+.datapath.has-active {
+  --dp-active-text: #ffffff;
+  --dp-active-wire: #7dd3fc;
+  --dp-active-wire-glow: rgba(56, 189, 248, 0.9);
+  --dp-active-control: #60a5fa;
+  --dp-active-control-glow: rgba(59, 130, 246, 0.9);
+}
+
+.datapath.has-active #datapath .wire.active {
+  stroke: var(--dp-active-wire);
+  stroke-width: 5;
+  filter:
+    drop-shadow(0 0 6px var(--dp-active-wire-glow))
+    drop-shadow(0 0 16px var(--dp-active-wire-glow));
+}
+
+.datapath.has-active #datapath .wire-ctrl.active {
+  stroke: var(--dp-active-control);
+  filter:
+    drop-shadow(0 0 6px var(--dp-active-control-glow))
+    drop-shadow(0 0 16px var(--dp-active-control-glow));
+}
+
+.datapath.has-active #datapath g.active > .component,
+.datapath.has-active #datapath g.active > .mux,
+.datapath.has-active #datapath g.active > .gate {
+  stroke-width: 4;
+  animation: none;
+}
+
+.datapath.has-active #datapath g.active > .component:not(.control):not(.alu):not(.adder):not(.shift) {
+  fill: #123b66;
+  stroke: #60a5fa;
+  filter: drop-shadow(0 0 12px rgba(59, 130, 246, 0.9));
+}
+
+.datapath.has-active #datapath g.active > .component.control {
+  fill: #064e3b;
+  stroke: #34d399;
+  filter: drop-shadow(0 0 12px rgba(52, 211, 153, 0.9));
+}
+
+.datapath.has-active #datapath g.active > .component.alu {
+  fill: #5b3b0b;
+  stroke: #fbbf24;
+  filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.9));
+}
+
+.datapath.has-active #datapath g.active > .component.adder {
+  fill: #0b3b59;
+  stroke: #38bdf8;
+  filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.9));
+}
+
+.datapath.has-active #datapath g.active > .component.shift {
+  fill: #33206b;
+  stroke: #a78bfa;
+  filter: drop-shadow(0 0 12px rgba(167, 139, 250, 0.9));
+}
+
+.datapath.has-active #datapath g.active > .mux {
+  fill: #5a3410;
+  stroke: #f59e0b;
+  filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.9));
+}
+
+.datapath.has-active #datapath g.active > .gate {
+  fill: #581c32;
+  stroke: #fb7185;
+  filter: drop-shadow(0 0 12px rgba(251, 113, 133, 0.9));
+}
+/* <<< END: brighten active datapath elements */
