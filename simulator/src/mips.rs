@@ -147,7 +147,7 @@ impl Cpu {
             .write(write_reg, write_back_data, control_signals.reg_write);
         self.pc = next_pc;
 
-        let active_wires = wires::active_wires(&control_signals, taken);
+        let active_wires = wires::active_wires(&control_signals, taken, alu_result.zero);
         let active_components = active_components(&control_signals);
 
         Ok(Snapshot {
@@ -306,6 +306,27 @@ mod tests {
                 .iter()
                 .any(|component| component == "and-gate")
         );
+    }
+
+    #[test]
+    fn snapshot_lights_the_zero_wire_when_the_alu_result_is_zero() {
+        let mut cpu = cpu_with(&[(9, 5), (10, 5)]);
+
+        let snapshot = cpu.execute("sub $t0, $t1, $t2").unwrap();
+
+        assert_eq!(snapshot.alu_result, 0);
+        assert!(snapshot.active_wires.iter().any(|wire| wire == "zero-and"));
+    }
+
+    #[test]
+    fn snapshot_lights_the_branch_path_for_a_taken_bne() {
+        let mut cpu = cpu_with(&[(8, 1), (9, 2)]);
+
+        let snapshot = cpu.execute("bne $t0, $t1, 8").unwrap();
+
+        assert_eq!(snapshot.next_pc, 8);
+        assert!(snapshot.active_wires.iter().any(|wire| wire == "zero-and"));
+        assert!(snapshot.active_wires.iter().any(|wire| wire == "and-pcsrc"));
     }
 
     #[test]

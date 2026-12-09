@@ -1,6 +1,6 @@
 use crate::components::control_unit::{BranchKind, ControlSignals};
 
-pub fn active_wires(control: &ControlSignals, branch_taken: bool) -> Vec<String> {
+pub fn active_wires(control: &ControlSignals, branch_taken: bool, zero: bool) -> Vec<String> {
     let mut wires: Vec<&'static str> = vec![
         "pc-imem",
         "pc-add4",
@@ -29,7 +29,6 @@ pub fn active_wires(control: &ControlSignals, branch_taken: bool) -> Vec<String>
             "shiftbr-add",
             "add4-branch",
             "add-pcsrc",
-            "zero-and",
             "branch",
         ]);
 
@@ -117,6 +116,16 @@ pub fn active_wires(control: &ControlSignals, branch_taken: bool) -> Vec<String>
         ]);
     }
 
+    let zero_wire = if control.branch == BranchKind::None {
+        zero
+    } else {
+        branch_taken
+    };
+
+    if zero_wire && !control.jump {
+        wires.push("zero-and");
+    }
+
     wires.into_iter().map(String::from).collect()
 }
 
@@ -124,13 +133,13 @@ pub fn active_wires(control: &ControlSignals, branch_taken: bool) -> Vec<String>
 mod tests {
     use super::active_wires;
 
-    fn wires_for(source: &str, branch_taken: bool) -> Vec<String> {
+    fn wires_for(source: &str, branch_taken: bool, zero: bool) -> Vec<String> {
         let instruction = crate::asm::parser::parse(source).unwrap();
         let word = crate::asm::encoder::encode(instruction, 0).unwrap();
         let decoded = crate::asm::decode::decode(word);
         let control = crate::components::control_unit::control_unit(decoded.opcode).unwrap();
 
-        active_wires(&control, branch_taken)
+        active_wires(&control, branch_taken, zero)
     }
 
     fn expected(wires: &[&str]) -> Vec<String> {
@@ -150,7 +159,7 @@ mod tests {
     #[test]
     fn r_type_matches_the_datapath() {
         assert_eq!(
-            wires_for("add $t0, $t1, $t2", false),
+            wires_for("add $t0, $t1, $t2", false, false),
             expected(&[
                 BASE[0],
                 BASE[1],
@@ -182,7 +191,7 @@ mod tests {
     #[test]
     fn i_type_matches_the_datapath() {
         assert_eq!(
-            wires_for("addi $t0, $t1, 4", false),
+            wires_for("addi $t0, $t1, 4", false, false),
             expected(&[
                 BASE[0],
                 BASE[1],
@@ -215,7 +224,7 @@ mod tests {
     #[test]
     fn lw_matches_the_datapath() {
         assert_eq!(
-            wires_for("lw $t0, 4($sp)", false),
+            wires_for("lw $t0, 4($sp)", false, false),
             expected(&[
                 BASE[0],
                 BASE[1],
@@ -250,7 +259,7 @@ mod tests {
     #[test]
     fn sw_matches_the_datapath() {
         assert_eq!(
-            wires_for("sw $t0, 4($sp)", false),
+            wires_for("sw $t0, 4($sp)", false, false),
             expected(&[
                 BASE[0],
                 BASE[1],
@@ -279,7 +288,7 @@ mod tests {
     #[test]
     fn taken_branch_matches_the_datapath() {
         assert_eq!(
-            wires_for("beq $t0, $t1, 8", true),
+            wires_for("beq $t0, $t1, 8", true, true),
             expected(&[
                 BASE[0],
                 BASE[1],
@@ -302,25 +311,59 @@ mod tests {
                 "shiftbr-add",
                 "add4-branch",
                 "add-pcsrc",
-                "zero-and",
                 "branch",
                 "and-pcsrc",
+                "zero-and",
             ])
         );
     }
 
     #[test]
     fn untaken_branch_omits_the_pcsrc_wire() {
-        let wires = wires_for("bne $t0, $t1, 8", false);
+        let wires = wires_for("bne $t0, $t1, 8", false, false);
 
         assert!(wires.iter().any(|wire| wire == "branch"));
+        assert!(!wires.iter().any(|wire| wire == "and-pcsrc"));
+        assert!(!wires.iter().any(|wire| wire == "zero-and"));
+    }
+
+    #[test]
+    fn zero_flag_lights_for_a_non_branch_zero_result() {
+        let wires = wires_for("sub $t0, $t1, $t2", false, true);
+
+        assert!(wires.iter().any(|wire| wire == "zero-and"));
+    }
+
+    #[test]
+    fn zero_flag_stays_off_for_a_non_zero_result() {
+        let wires = wires_for("sub $t0, $t1, $t2", false, false);
+
+        assert!(!wires.iter().any(|wire| wire == "zero-and"));
+    }
+
+    #[test]
+    fn taken_bne_lights_the_whole_branch_path() {
+        let wires = wires_for("bne $t0, $t1, 8", true, false);
+
+        assert!(wires.iter().any(|wire| wire == "branch"));
+        assert!(wires.iter().any(|wire| wire == "zero-and"));
+        assert!(wires.iter().any(|wire| wire == "and-pcsrc"));
+        assert!(wires.iter().any(|wire| wire == "pcsrc-jump"));
+    }
+
+    #[test]
+    fn untaken_bne_with_zero_flag_does_not_light_the_branch_path() {
+        let wires = wires_for("bne $t0, $t1, 8", false, true);
+
+        assert!(wires.iter().any(|wire| wire == "branch"));
+        assert!(!wires.iter().any(|wire| wire == "zero-and"));
         assert!(!wires.iter().any(|wire| wire == "and-pcsrc"));
     }
 
     #[test]
     fn jump_matches_the_datapath() {
         assert_eq!(
-            wires_for("j 0x00400000", false),
+            wires_for("j 0x00400000", false, false),
             expected(&[
                 BASE[0],
                 BASE[1],
