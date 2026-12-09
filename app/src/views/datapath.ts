@@ -34,6 +34,8 @@ export interface DatapathView {
   readonly element: HTMLElement;
   /** Update the diagram from a simulator snapshot. Safe to call while hidden. */
   update(state: DatapathState): void;
+  /** Remove every active highlight and stop its animation. */
+  clear(): void;
 }
 
 // ───────────────────────── mock data for testing ─────────────────────────
@@ -371,6 +373,14 @@ export function createDatapath(container: HTMLElement): DatapathView {
     turnOn(wires);
   }
 
+  function clear(): void {
+    // Cancel any render that is still waiting for its delay.
+    currentRun++;
+
+    clearAll();
+    root.classList.remove("has-active");
+  }
+
   function update(state: DatapathState): void {
     // nothing to draw (for example only pc was sent), keep what is on screen
     if (
@@ -382,5 +392,5 @@ export function createDatapath(container: HTMLElement): DatapathView {
     void render(state.activeComponents ?? [], state.activeWires ?? []);
   }
 
-  return { element: root, update };
+  return { element: root, update, clear };
 }

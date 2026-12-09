@@ -128,7 +128,7 @@ resetButton?.addEventListener("click", async () => {
         element.textContent = element.dataset.signal === "aluOp" ? "00" : "0";
       });
 
-    datapath?.update({ activeWires: [], activeComponents: [] });
+    datapath?.clear();
     setStatus("Simulator reset.");
   } catch (cause) {
     setError(cause instanceof Error ? cause.message : String(cause));
@@ -141,6 +141,7 @@ executeButton?.addEventListener("click", async () => {
   const program = programInput?.value.trim() ?? "";
 
   if (program === "") {
+    datapath?.clear();
     setStatus("Write an instruction first.");
     return;
   }
@@ -152,6 +153,7 @@ executeButton?.addEventListener("click", async () => {
     const validationError = await parseInstruction(program);
 
     if (validationError !== null) {
+      datapath?.clear();
       setError(validationError);
       return;
     }
@@ -161,6 +163,7 @@ executeButton?.addEventListener("click", async () => {
     applySnapshot(snapshot);
     setStatus("Instruction executed successfully.");
   } catch (cause) {
+    datapath?.clear();
     setError(cause instanceof Error ? cause.message : String(cause));
   } finally {
     executeButton.disabled = false;
