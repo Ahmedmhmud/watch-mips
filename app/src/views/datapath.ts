@@ -337,13 +337,9 @@ export function createDatapath(container: HTMLElement): DatapathView {
   // activate SVG elements by their ID
   function turnOn(ids: string[]): void {
     ids.forEach((id) => {
-      const el = root.querySelector(`[id="${id}"]`);
-
-      if (el) {
-        el.classList.add("active");
-      } else {
-        console.warn("ID not found:", id);
-      }
+      const els = root.querySelectorAll(`[id="${id}"], [data-wire~="${id}"]`);
+      if (els.length === 0) console.warn("ID not found:", id);
+      els.forEach((el) => el.classList.add("active"));
     });
   }
 

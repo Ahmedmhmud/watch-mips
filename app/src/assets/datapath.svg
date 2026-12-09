@@ -2,7 +2,7 @@
 <svg id="datapath"
         viewBox="0 0 1400 1200"
         preserveAspectRatio="xMidYMid meet"
-        xmlns="http://www.w3.org/2000/svg">
+        xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest">
 
 
     <!-- ================= WIRES ================= -->
@@ -30,17 +30,20 @@
             <!-- registers -->
             <path id="regdst-wr"    class="wire" d="M540 865 H590"><title>RegDst MUX → Write register</title></path>
             <path id="rd1-alu"      class="wire" d="M770 740 H930"><title>Read data 1 → ALU</title></path>
-            <path id="rd2-mux"      class="wire" d="M770 850 H830"><title>Read data 2 → ALUSrc MUX</title></path>
-            <path id="rd2-dm"       class="wire" d="M800 850 V990 H1085 V880 H1100"><title>Read data 2 → Write data</title></path>
+            <path class="wire" data-wire="rd2-mux rd2-dm" d="M770 850 H800"><title>Read data 2</title></path>
+            <path class="wire" data-wire="rd2-mux"        d="M800 850 H830"><title>Read data 2 → ALUSrc MUX</title></path>
+            <path class="wire" data-wire="rd2-dm"         d="M800 850 V990 H1085 V880 H1100"><title>Read data 2 → Write data</title></path>
 
             <!-- sign-extend -->
-            <path id="sign-shift"   class="wire" d="M770 1110 H785 V305 H800"><title>Sign-extend → Shift Left 2</title></path>
-            <path id="sign-mux"     class="wire" d="M785 920 H830"><title>Sign-extend → ALUSrc MUX</title></path>
+            <path class="wire" data-wire="sign-shift sign-mux" d="M770 1110 H785 V920"><title>Sign-extend output</title></path>
+            <path class="wire" data-wire="sign-shift"          d="M785 920 V305 H800"><title>Sign-extend → Shift Left 2</title></path>
+            <path class="wire" data-wire="sign-mux"            d="M785 920 H830"><title>Sign-extend → ALUSrc MUX</title></path>
 
             <!-- ALU -->
             <path id="mux-alu"      class="wire" d="M875 885 H895 V830 H930"><title>ALUSrc MUX → ALU</title></path>
-            <path id="alu-dm"       class="wire" d="M1040 785 H1100"><title>ALU result → Address</title></path>
-            <path id="alu-memtoreg" class="wire" d="M1070 785 V960 H1280 V870 H1300"><title>ALU result → MemToReg MUX</title></path>
+            <path class="wire" data-wire="alu-dm alu-memtoreg" d="M1040 785 H1070"><title>ALU result</title></path>
+            <path class="wire" data-wire="alu-dm"              d="M1070 785 H1100"><title>ALU result → Address</title></path>
+            <path class="wire" data-wire="alu-memtoreg"        d="M1070 785 V960 H1280 V870 H1300"><title>ALU result → MemToReg MUX</title></path>
             <path id="zero-and"     class="wire" d="M1013 740 H1075 V360 H1100"><title>Zero → AND</title></path>
 
             <!-- data Memory / write back -->
@@ -171,7 +174,7 @@
     <g id="registers">
         <rect class="component" x="590" y="690"
                 width="180" height="290" rx="5"/>
-        <text x="680" y="835" class="component-text">Registers</text>
+        <text x="680" y="835" class="component-text">Register file</text>
     </g>
 
     <!-- ALU source MUX -->
