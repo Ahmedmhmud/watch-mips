@@ -137,7 +137,8 @@ mod tests {
         let instruction = crate::asm::parser::parse(source).unwrap();
         let word = crate::asm::encoder::encode(instruction, 0).unwrap();
         let decoded = crate::asm::decode::decode(word);
-        let control = crate::components::control_unit::control_unit(decoded.opcode).unwrap();
+        let control =
+            crate::components::control_unit::control_unit(decoded.opcode, decoded.funct).unwrap();
 
         active_wires(&control, branch_taken, zero)
     }

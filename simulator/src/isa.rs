@@ -135,4 +135,5 @@ pub enum Instruction {
     Jump {
         target: u32,
     },
+    Syscall,
 }

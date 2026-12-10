@@ -100,7 +100,7 @@ impl Cpu {
 
         // Execution stage
         //signals
-        let control_signals = control_unit(decoded.opcode)?;
+        let control_signals = control_unit(decoded.opcode, decoded.funct)?;
         let alu_op = alu_control(control_signals.alu_op, decoded.funct)?;
 
         // Register file inputs

@@ -47,6 +47,7 @@ export interface ControlSignals {
   jump: boolean;
   alu_op: AluOp;
   ext: ImmExt;
+  syscall: boolean;
 }
 
 /** One simulation step, returned by the `execute` command. */

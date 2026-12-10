@@ -2,8 +2,8 @@ use std::fmt;
 
 use crate::isa::{BranchOp, IOp, Instruction, ROp, Register};
 use crate::opcodes::{
-    FUNCT_ADD, FUNCT_AND, FUNCT_NOR, FUNCT_OR, FUNCT_SLT, FUNCT_SUB, FUNCT_XOR, OP_ADDI, OP_ANDI,
-    OP_BEQ, OP_BNE, OP_J, OP_LW, OP_ORI, OP_R_TYPE, OP_SLTI, OP_SW,
+    FUNCT_ADD, FUNCT_AND, FUNCT_NOR, FUNCT_OR, FUNCT_SLT, FUNCT_SUB, FUNCT_SYS, FUNCT_XOR, OP_ADDI,
+    OP_ANDI, OP_BEQ, OP_BNE, OP_J, OP_LW, OP_ORI, OP_R_TYPE, OP_SLTI, OP_SW,
 };
 
 /// Errors produced while encoding an instruction into a machine word.
@@ -59,6 +59,7 @@ pub fn encode(instruction: Instruction, pc: u32) -> Result<u32, EncodeError> {
         Instruction::I { op, rt, rs, imm } => encode_i(op, rt, rs, imm),
         Instruction::Branch { op, rs, rt, target } => encode_branch(op, rs, rt, target, pc),
         Instruction::Jump { target } => encode_jump(target, pc),
+        Instruction::Syscall => Ok(((OP_R_TYPE as u32) << 26) | FUNCT_SYS as u32),
     }
 }
 
@@ -198,6 +199,17 @@ mod tests {
     fn encodes_jump() {
         assert_eq!(asm("j 0x00400000", 0), 0x0810_0000);
         assert_eq!(asm("j 0x00400100", 0x0040_0000), 0x0810_0040);
+    }
+
+    #[test]
+    fn encodes_syscall() {
+        assert_eq!(asm("syscall", 0), 0x0000_000C);
+        assert_eq!(asm("syscall", 0x0040_0000), 0x0000_000C);
+
+        let fields = decode(asm("syscall", 0));
+
+        assert_eq!(fields.opcode, 0x00);
+        assert_eq!(fields.funct, 0x0C);
     }
 
     #[test]

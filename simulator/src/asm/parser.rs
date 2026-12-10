@@ -118,6 +118,10 @@ pub fn parse(input: &str) -> Result<Instruction, ParseError> {
                 target: to_target(ops[0], &src)?,
             })
         }
+        "syscall" => {
+            expect_operand_count(&ops, 0)?;
+            Ok(Instruction::Syscall)
+        }
         _ => Err(unknown_mnemonic(mnemonic, mnemonic_node)),
     }
 }
@@ -605,6 +609,13 @@ mod tests {
     #[test]
     fn parses_leading_zero_as_decimal() {
         assert_eq!(parse("addi $t0, $t1, 012").unwrap(), i(IOp::Addi, 8, 9, 12));
+    }
+
+    #[test]
+    fn parses_syscall() {
+        assert_eq!(parse("syscall").unwrap(), Instruction::Syscall);
+        assert_eq!(parse("SYSCALL").unwrap(), Instruction::Syscall);
+        assert_eq!(parse("syscall # exit").unwrap(), Instruction::Syscall);
     }
 
     #[test]
