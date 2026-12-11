@@ -64,6 +64,8 @@ pub fn active_components(control: &ControlSignals) -> Vec<String> {
             "regdst-mux",
             "memtoreg-mux",
         ]);
+    } else if control.syscall {
+        components.push("alu-control");
     }
 
     components.into_iter().map(String::from).collect()

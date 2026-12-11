@@ -114,10 +114,16 @@ pub fn active_wires(control: &ControlSignals, branch_taken: bool, zero: bool) ->
             "instr-mux0",
             "alu-memtoreg",
         ]);
+    } else if control.syscall {
+        wires.push("instr-aluctl");
     }
 
     let zero_wire = if control.branch == BranchKind::None {
-        zero
+        if control.syscall {
+            false
+        } else {
+            zero
+        }
     } else {
         branch_taken
     };
