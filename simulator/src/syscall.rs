@@ -1,12 +1,12 @@
-use crate::isa::Register;
+use std::fmt;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Action {
-    PRINT_INT,
-    READ_INT,
-    PRINT_CHAR,
-    READ_CHAR,
-    EXIT,
+    PrintInt = 1,
+    ReadInt = 2,
+    PrintChar = 11,
+    ReadChar = 12,
+    EXIT = 10,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -28,10 +28,10 @@ impl std::error::Error for SyscallError {}
 
 pub fn syscall_action(v0: u32) -> Result<Action, SyscallError> {
     match v0 {
-        1 => Ok(Action::PRINT_INT),
-        2 => Ok(Action::READ_INT),
-        11 => Ok(Action::PRINT_CHAR),
-        12 => Ok(Action::READ_CHAR),
+        1 => Ok(Action::PrintInt),
+        2 => Ok(Action::ReadInt),
+        11 => Ok(Action::PrintChar),
+        12 => Ok(Action::ReadChar),
         10 => Ok(Action::EXIT),
         _ => Err(SyscallError::UnsupportedCode { code: v0 }),
     }

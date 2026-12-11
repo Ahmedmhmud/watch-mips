@@ -4,6 +4,7 @@ mod components;
 mod isa;
 mod mips;
 mod opcodes;
+mod syscall;
 mod wires;
 
 pub use active_components::active_components;
@@ -17,8 +18,9 @@ pub use components::instruction_mem::InstructionMem;
 pub use components::memory::{Memory, MemoryError};
 pub use components::mux::mux2;
 pub use components::register_file::RegisterFile;
-pub use components::result::Snapshot;
+pub use components::result::{Snapshot, WaitingForInput};
 pub use components::sign_extend::sign_extend;
 pub use isa::{BranchOp, IOp, Instruction, ROp, Register};
 pub use mips::{Cpu, ExecuteError};
 pub use wires::active_wires;
+pub use syscall::{Action, syscall_action};
