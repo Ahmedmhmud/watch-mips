@@ -27,6 +27,7 @@ const MIPS_MNEMONICS = [
   "slti",
   "sub",
   "sw",
+  "syscall",
   "xor"
 ];
 

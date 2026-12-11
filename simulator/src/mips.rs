@@ -1,5 +1,7 @@
 use std::fmt;
 
+use crate::isa::Register;
+use crate::syscall::{syscall_action, Action, SyscallError};
 use crate::active_components::active_components;
 use crate::asm::decode::{DecodeError, decode};
 use crate::asm::encoder::{EncodeError, encode};
@@ -21,6 +23,7 @@ pub enum ExecuteError {
     Encode(EncodeError),
     Decode(DecodeError),
     Memory(MemoryError),
+    Syscall(SyscallError),
 }
 
 impl fmt::Display for ExecuteError {
@@ -29,6 +32,7 @@ impl fmt::Display for ExecuteError {
             Self::Encode(error) => write!(f, "encode error: {error}"),
             Self::Decode(error) => write!(f, "scope error: {error}"),
             Self::Memory(error) => write!(f, "memory error: {error}"),
+            Self::Syscall(error) => write!(f, "syscall error: {error}"),
         }
     }
 }
@@ -39,6 +43,7 @@ impl std::error::Error for ExecuteError {
             Self::Encode(error) => Some(error),
             Self::Decode(error) => Some(error),
             Self::Memory(error) => Some(error),
+            Self::Syscall(error) => Some(error),
         }
     }
 }
@@ -58,6 +63,12 @@ impl From<DecodeError> for ExecuteError {
 impl From<MemoryError> for ExecuteError {
     fn from(error: MemoryError) -> Self {
         Self::Memory(error)
+    }
+}
+
+impl From<SyscallError> for ExecuteError {
+    fn from(error: SyscallError) -> Self {
+        Self::Syscall(error)
     }
 }
 
@@ -146,6 +157,28 @@ impl Cpu {
         self.register_file
             .write(write_reg, write_back_data, control_signals.reg_write);
         self.pc = next_pc;
+
+        // Syscall handling
+        let mut syscall_info = (-1, -1); // This means that it is not printing action
+        if control_signals.syscall {
+            let v0 = self.register_file.read_one(Register::from_name("$v0").unwrap());
+            let action = syscall_action(v0)?;
+            match action {
+                Action::PRINT_INT | Action::PRINT_CHAR => {
+                    let a0 = self.register_file.read_one(Register::from_name("$a0").unwrap());
+                    syscall_info = (v0, a0);
+                },
+                Action::READ_INT => {
+                    
+                },
+                Action::READ_CHAR => {
+                
+                },
+                Action::Exit => {
+                    self.clear();
+                }
+            }
+        }
 
         let active_wires = wires::active_wires(&control_signals, taken, alu_result.zero);
         let active_components = active_components(&control_signals);

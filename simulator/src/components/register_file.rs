@@ -16,6 +16,10 @@ impl RegisterFile {
         (value1, value2)
     }
 
+    pub fn read_one(&self, reg: Register) -> u32 {
+        self.registers[reg.index() as usize]
+    }
+
     pub fn write(&mut self, reg: Register, value: u32, enable: bool) {
         if enable && reg.index() != 0 {
             self.registers[reg.index() as usize] = value;

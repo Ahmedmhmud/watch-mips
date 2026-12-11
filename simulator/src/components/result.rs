@@ -23,4 +23,7 @@ pub struct Snapshot {
     // Active wires and components
     pub active_wires: Vec<String>,
     pub active_components: Vec<String>,
+
+    // Syscall information
+    pub syscall_info: (u32, u32),
 }
