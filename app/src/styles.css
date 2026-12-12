@@ -491,6 +491,81 @@ body {
   color: var(--color-danger);
 }
 
+/* Console */
+
+.console {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-panel);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.console__title {
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-muted);
+}
+
+.console__window {
+  display: flex;
+  flex-direction: column;
+  height: 150px;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-cell);
+}
+
+.console__window:focus-within {
+  border-color: var(--color-accent);
+}
+
+.console__output {
+  flex: 1;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  color: var(--color-text);
+  scrollbar-color: var(--color-border) transparent;
+  scrollbar-width: thin;
+}
+
+.console__form {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.console__form[hidden] {
+  display: none;
+}
+
+.console__prompt {
+  color: var(--color-accent);
+}
+
+.console__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  outline: none;
+}
+
 /* Control signals row */
 
 .control-bar {
@@ -546,6 +621,31 @@ body {
 /* ------------------------------------------------------------------ */
 /* Register file                                                       */
 /* ------------------------------------------------------------------ */
+
+.pc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-panel);
+  font-family: var(--font-mono);
+}
+
+.pc__label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-muted);
+}
+
+.pc__value {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-accent);
+}
 
 .register-file {
   width: 100%;

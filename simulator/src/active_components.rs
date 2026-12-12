@@ -64,6 +64,8 @@ pub fn active_components(control: &ControlSignals) -> Vec<String> {
             "regdst-mux",
             "memtoreg-mux",
         ]);
+    } else if control.syscall {
+        components.push("alu-control");
     }
 
     components.into_iter().map(String::from).collect()
@@ -77,7 +79,8 @@ mod tests {
         let instruction = crate::asm::parser::parse(source).unwrap();
         let word = crate::asm::encoder::encode(instruction, 0).unwrap();
         let decoded = crate::asm::decode::decode(word);
-        let control = crate::components::control_unit::control_unit(decoded.opcode).unwrap();
+        let control =
+            crate::components::control_unit::control_unit(decoded.opcode, decoded.funct).unwrap();
 
         active_components(&control)
     }

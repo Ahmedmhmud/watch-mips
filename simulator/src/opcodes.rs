@@ -11,6 +11,7 @@ pub(crate) const OP_ORI: u8 = 0x0D;
 pub(crate) const OP_LW: u8 = 0x23;
 pub(crate) const OP_SW: u8 = 0x2B;
 
+pub(crate) const FUNCT_SYS: u8 = 0x0C;
 pub(crate) const FUNCT_ADD: u8 = 0x20;
 pub(crate) const FUNCT_SUB: u8 = 0x22;
 pub(crate) const FUNCT_AND: u8 = 0x24;

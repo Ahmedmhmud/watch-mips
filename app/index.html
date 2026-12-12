@@ -79,6 +79,36 @@
               <output id="program-status" class="program-status" aria-live="polite"></output>
             </section>
 
+            <section class="console" aria-label="Console">
+              <span class="console__title">Console</span>
+
+              <div class="console__window">
+                <div
+                  id="console-output"
+                  class="console__output"
+                  aria-live="polite"
+                ></div>
+
+                <form id="console-form" class="console__form" hidden>
+                  <span class="console__prompt" aria-hidden="true">&gt;</span>
+                  <input
+                    id="console-input"
+                    class="console__input"
+                    type="text"
+                    autocomplete="off"
+                    spellcheck="false"
+                    aria-label="Console input"
+                    disabled
+                  />
+                </form>
+              </div>
+            </section>
+
+            <section class="pc" aria-label="Program counter">
+              <span class="pc__label">Current PC</span>
+              <span id="pc-value" class="pc__value" aria-live="polite">0x00000000</span>
+            </section>
+
             <section class="control-bar" aria-label="Control signals">
               <span class="control-bar__title">Control</span>
               <ul class="control-signals">

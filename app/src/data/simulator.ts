@@ -47,7 +47,11 @@ export interface ControlSignals {
   jump: boolean;
   alu_op: AluOp;
   ext: ImmExt;
+  syscall: boolean;
 }
+
+/** A read syscall that is waiting for the frontend to provide a value. */
+export type WaitingForInput = "Int" | "Char";
 
 /** One simulation step, returned by the `execute` command. */
 export interface Snapshot {
@@ -60,6 +64,8 @@ export interface Snapshot {
   registers: number[];
   active_wires: string[];
   active_components: string[];
+  output: string | null;
+  waiting_for_input: WaitingForInput | null;
 }
 
 /**
@@ -74,6 +80,16 @@ export interface Snapshot {
  */
 export async function executeInstruction(input: string): Promise<Snapshot> {
   return invoke<Snapshot>("execute", { input });
+}
+
+/**
+ * Provide the value requested by a pending read syscall.
+ *
+ * Call this when `Snapshot.waiting_for_input` is set. The returned snapshot
+ * contains the value written to `$v0`.
+ */
+export async function provideInput(value: string): Promise<Snapshot> {
+  return invoke<Snapshot>("provide_input", { value });
 }
 
 /**

@@ -102,13 +102,21 @@ fn pipeline_for_every_supported_instruction() {
                 ..Default::default()
             },
         ),
+        (
+            "syscall",
+            AluOperation::Add,
+            ControlSignals {
+                syscall: true,
+                ..Default::default()
+            },
+        ),
     ];
 
     for (source, expected_alu, expected_signals) in cases {
         let instruction = parse(source).unwrap();
         let word = encode(instruction, PC).unwrap();
         let decoded = decode(word);
-        let signals = control_unit(decoded.opcode).unwrap();
+        let signals = control_unit(decoded.opcode, decoded.funct).unwrap();
 
         assert_eq!(signals, expected_signals, "signals for `{source}`");
         assert_eq!(
@@ -123,7 +131,7 @@ fn pipeline_for_every_supported_instruction() {
 fn funct_is_ignored_for_non_r_type_instructions() {
     let instruction = parse("addi $t0, $t1, 0x2A").unwrap();
     let decoded = decode(encode(instruction, 0).unwrap());
-    let signals = control_unit(decoded.opcode).unwrap();
+    let signals = control_unit(decoded.opcode, decoded.funct).unwrap();
 
     assert_eq!(decoded.funct, 0x2A);
     assert_eq!(
@@ -135,7 +143,7 @@ fn funct_is_ignored_for_non_r_type_instructions() {
 #[test]
 fn all_zero_word_is_rejected() {
     let decoded = decode(0x0000_0000);
-    let signals = control_unit(decoded.opcode).unwrap();
+    let signals = control_unit(decoded.opcode, decoded.funct).unwrap();
 
     assert_eq!(
         alu_control(signals.alu_op, decoded.funct),
@@ -149,7 +157,7 @@ fn unsupported_opcode_is_rejected() {
 
     assert_eq!(decoded.opcode, 0x3F);
     assert_eq!(
-        control_unit(decoded.opcode),
+        control_unit(decoded.opcode, decoded.funct),
         Err(DecodeError::UnsupportedOpcode(0x3F))
     );
 }
@@ -157,7 +165,7 @@ fn unsupported_opcode_is_rejected() {
 #[test]
 fn unsupported_funct_is_rejected() {
     let decoded = decode(0x0000_0030);
-    let signals = control_unit(decoded.opcode).unwrap();
+    let signals = control_unit(decoded.opcode, decoded.funct).unwrap();
 
     assert_eq!(
         alu_control(signals.alu_op, decoded.funct),

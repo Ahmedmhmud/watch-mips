@@ -4,11 +4,12 @@ import {
   clearSimulator,
   executeInstruction,
   parseInstruction,
+  provideInput,
 } from "./data/simulator";
 import type { Snapshot } from "./data/simulator";
 // <<< END: simulator imports
 import { setupTabs } from "./layout/tabs";
-import { createRegisterFile, REGISTER_COUNT } from "./register-file";
+import { createRegisterFile, formatHex, REGISTER_COUNT } from "./register-file";
 import { createDatapath } from "./views/datapath";
 
 setupTabs(document, { defaultView: "registers" });
@@ -80,9 +81,68 @@ function setError(message: string): void {
   }
 }
 
+const consoleOutput = document.querySelector<HTMLElement>("#console-output");
+const consoleForm = document.querySelector<HTMLFormElement>("#console-form");
+const consoleInput = document.querySelector<HTMLInputElement>("#console-input");
+const pcValue = document.querySelector<HTMLElement>("#pc-value");
+
+let pendingInput: Snapshot["waiting_for_input"] = null;
+
+function appendConsoleOutput(text: string): void {
+  if (!consoleOutput) {
+    return;
+  }
+
+  consoleOutput.append(document.createTextNode(text));
+  consoleOutput.scrollTop = consoleOutput.scrollHeight;
+}
+
+function syncConsoleInput(waiting: Snapshot["waiting_for_input"]): void {
+  pendingInput = waiting;
+
+  if (executeButton) {
+    executeButton.disabled = waiting !== null;
+  }
+
+  if (consoleForm) {
+    consoleForm.hidden = waiting === null;
+  }
+
+  if (!consoleInput) {
+    return;
+  }
+
+  consoleInput.disabled = waiting === null;
+
+  if (waiting !== null) {
+    consoleInput.value = "";
+    consoleInput.focus();
+    setStatus(
+      waiting === "Int"
+        ? "Waiting for a whole number in the console…"
+        : "Waiting for a character in the console…",
+    );
+  }
+}
+
+function resetConsole(): void {
+  consoleOutput?.replaceChildren();
+  syncConsoleInput(null);
+}
+
 // >>> BEGIN: apply simulator result
 function applySnapshot(snapshot: Snapshot): void {
   registerFile.render({ registers: snapshot.registers });
+
+  if (pcValue) {
+    pcValue.textContent = formatHex(snapshot.next_pc);
+  }
+
+  if (snapshot.output !== null) {
+    appendConsoleOutput(snapshot.output);
+  }
+
+  syncConsoleInput(snapshot.waiting_for_input);
 
   const signals = snapshot.control_signals;
   const signalValues: Record<string, string | number> = {
@@ -121,6 +181,10 @@ resetButton?.addEventListener("click", async () => {
   try {
     await clearSimulator();
     registerFile.reset();
+    resetConsole();
+    if (pcValue) {
+      pcValue.textContent = formatHex(0);
+    }
 
     document
       .querySelectorAll<HTMLElement>("[data-signal]")
@@ -161,12 +225,38 @@ executeButton?.addEventListener("click", async () => {
     setStatus("Executing instruction…");
     const snapshot = await executeInstruction(program);
     applySnapshot(snapshot);
-    setStatus("Instruction executed successfully.");
+
+    if (snapshot.waiting_for_input === null) {
+      setStatus("Instruction executed successfully.");
+    }
   } catch (cause) {
     datapath?.clear();
     setError(cause instanceof Error ? cause.message : String(cause));
   } finally {
-    executeButton.disabled = false;
+    executeButton.disabled = pendingInput !== null;
   }
 });
 // <<< END: validate and execute instruction
+
+consoleForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  if (!consoleInput || consoleInput.disabled) {
+    return;
+  }
+
+  const value = consoleInput.value;
+  const echoed = pendingInput === "Char" ? value.charAt(0) : value;
+
+  consoleInput.value = "";
+  appendConsoleOutput(`${echoed}\n`);
+
+  try {
+    const snapshot = await provideInput(value);
+    applySnapshot(snapshot);
+    setStatus("Input accepted.");
+  } catch (cause) {
+    setError(cause instanceof Error ? cause.message : String(cause));
+    consoleInput.focus();
+  }
+});

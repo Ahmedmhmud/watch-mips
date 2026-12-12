@@ -19,6 +19,7 @@ const MIPS_MNEMONICS = [
   "andi",
   "beq",
   "bne",
+  "j",
   "lw",
   "nor",
   "or",
@@ -27,6 +28,7 @@ const MIPS_MNEMONICS = [
   "slti",
   "sub",
   "sw",
+  "syscall",
   "xor"
 ];
 

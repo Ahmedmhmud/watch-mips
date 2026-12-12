@@ -3,6 +3,12 @@ use serde::Serialize;
 use super::control_unit::ControlSignals;
 use crate::asm::decode::Decoded;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub enum WaitingForInput {
+    Int,
+    Char,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct Snapshot {
     // Instruction information
@@ -23,4 +29,8 @@ pub struct Snapshot {
     // Active wires and components
     pub active_wires: Vec<String>,
     pub active_components: Vec<String>,
+
+    // Syscall information
+    pub output: Option<String>,
+    pub waiting_for_input: Option<WaitingForInput>,
 }

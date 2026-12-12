@@ -11,8 +11,10 @@ use crate::components::instruction_mem::InstructionMem;
 use crate::components::memory::{Memory, MemoryError};
 use crate::components::mux::mux2;
 use crate::components::register_file::RegisterFile;
-use crate::components::result::Snapshot;
+use crate::components::result::{Snapshot, WaitingForInput};
 use crate::components::sign_extend::sign_extend;
+use crate::isa::Register;
+use crate::syscall::{Action, SyscallError, syscall_action};
 use crate::wires;
 
 /// Errors produced while executing one instruction.
@@ -21,6 +23,10 @@ pub enum ExecuteError {
     Encode(EncodeError),
     Decode(DecodeError),
     Memory(MemoryError),
+    Syscall(SyscallError),
+    WaitingForInput,
+    NoPendingRead,
+    InvalidInput(&'static str),
 }
 
 impl fmt::Display for ExecuteError {
@@ -29,6 +35,10 @@ impl fmt::Display for ExecuteError {
             Self::Encode(error) => write!(f, "encode error: {error}"),
             Self::Decode(error) => write!(f, "scope error: {error}"),
             Self::Memory(error) => write!(f, "memory error: {error}"),
+            Self::Syscall(error) => write!(f, "syscall error: {error}"),
+            Self::WaitingForInput => write!(f, "waiting for input: call provide_input first"),
+            Self::NoPendingRead => write!(f, "no input was requested"),
+            Self::InvalidInput(message) => write!(f, "invalid input: {message}"),
         }
     }
 }
@@ -39,6 +49,8 @@ impl std::error::Error for ExecuteError {
             Self::Encode(error) => Some(error),
             Self::Decode(error) => Some(error),
             Self::Memory(error) => Some(error),
+            Self::Syscall(error) => Some(error),
+            _ => None,
         }
     }
 }
@@ -61,11 +73,18 @@ impl From<MemoryError> for ExecuteError {
     }
 }
 
+impl From<SyscallError> for ExecuteError {
+    fn from(error: SyscallError) -> Self {
+        Self::Syscall(error)
+    }
+}
+
 pub struct Cpu {
     pc: u32,
     instruction_mem: InstructionMem,
     register_file: RegisterFile,
     data_mem: Memory,
+    pending_read: Option<(Action, Snapshot)>,
 }
 
 impl Cpu {
@@ -75,6 +94,7 @@ impl Cpu {
             instruction_mem: InstructionMem::new(),
             register_file: RegisterFile::new(),
             data_mem: Memory::new(),
+            pending_read: None,
         }
     }
 
@@ -83,6 +103,9 @@ impl Cpu {
     }
 
     pub fn execute(&mut self, input: &str) -> Result<Snapshot, ExecuteError> {
+        if self.pending_read.is_some() {
+            return Err(ExecuteError::WaitingForInput);
+        }
         /*
          * this is holding Instruction now
          * We don't need to handle the parse error here as the
@@ -100,7 +123,7 @@ impl Cpu {
 
         // Execution stage
         //signals
-        let control_signals = control_unit(decoded.opcode)?;
+        let control_signals = control_unit(decoded.opcode, decoded.funct)?;
         let alu_op = alu_control(control_signals.alu_op, decoded.funct)?;
 
         // Register file inputs
@@ -147,24 +170,94 @@ impl Cpu {
             .write(write_reg, write_back_data, control_signals.reg_write);
         self.pc = next_pc;
 
+        // Syscall handling
+        let mut syscall_info = (-1, -1); // This means that it is not printing action
+        let mut pending: Option<Action> = None;
+        if control_signals.syscall {
+            let v0 = self
+                .register_file
+                .read_one(Register::from_name("$v0").unwrap());
+            let action = syscall_action(v0)?;
+            match action {
+                Action::PrintInt | Action::PrintChar => {
+                    let a0 = self
+                        .register_file
+                        .read_one(Register::from_name("$a0").unwrap());
+                    syscall_info = (v0 as i32, a0 as i32);
+                }
+                Action::ReadInt => {
+                    pending = Some(Action::ReadInt);
+                }
+                Action::ReadChar => {
+                    pending = Some(Action::ReadChar);
+                }
+                Action::EXIT => {
+                    self.clear();
+                }
+            }
+        }
+
+        let output = match syscall_info.0 {
+            1 => Some((syscall_info.1 as i32).to_string()),
+            11 => char::from_u32(syscall_info.1 as u32).map(|c| c.to_string()),
+            _ => None,
+        };
+
         let active_wires = wires::active_wires(&control_signals, taken, alu_result.zero);
         let active_components = active_components(&control_signals);
 
-        Ok(Snapshot {
+        let waiting_for_input = match pending {
+            Some(Action::ReadInt) => Some(WaitingForInput::Int),
+            Some(Action::ReadChar) => Some(WaitingForInput::Char),
+            _ => None,
+        };
+
+        let snapshot = Snapshot {
             decoded,
             control_signals,
             alu_result: alu_result.value,
             memory_output,
             write_back_data,
-            next_pc,
+            next_pc: self.pc,
             registers: self.register_file.registers(),
             active_wires,
             active_components,
-        })
+            output,
+            waiting_for_input,
+        };
+
+        if let Some(kind) = pending {
+            self.pending_read = Some((kind, snapshot.clone()));
+        }
+        Ok(snapshot)
     }
 
     pub fn clear(&mut self) {
         *self = Self::new();
+    }
+
+    pub fn provide_input(&mut self, value: &str) -> Result<Snapshot, ExecuteError> {
+        let (kind, _) = self
+            .pending_read
+            .as_ref()
+            .ok_or(ExecuteError::NoPendingRead)?;
+        let word = match kind {
+            Action::ReadInt => value
+                .trim()
+                .parse::<i32>()
+                .map_err(|_| ExecuteError::InvalidInput("enter a whole number"))?
+                as u32,
+            _ => value.chars().next().unwrap_or('\n') as u32,
+        };
+        let (_, mut snapshot) = self
+            .pending_read
+            .take()
+            .ok_or(ExecuteError::NoPendingRead)?;
+        self.register_file
+            .write(Register::from_name("$v0").unwrap(), word, true);
+        snapshot.registers = self.register_file.registers();
+        snapshot.waiting_for_input = None;
+        Ok(snapshot)
     }
 }
 
@@ -379,5 +472,83 @@ mod tests {
         assert_eq!(cpu.pc(), 0);
         assert_eq!(cpu.register_file.registers(), [0; 32]);
         assert_eq!(cpu.data_mem.read(0x1000), Ok(0));
+    }
+
+    #[test]
+    fn read_int_syscall_waits_for_input_and_writes_v0() {
+        let mut cpu = cpu_with(&[(2, 2)]);
+
+        let snapshot = cpu.execute("syscall").unwrap();
+
+        assert_eq!(snapshot.waiting_for_input, Some(WaitingForInput::Int));
+        assert_eq!(snapshot.output, None);
+
+        let snapshot = cpu.provide_input("42").unwrap();
+
+        assert_eq!(snapshot.waiting_for_input, None);
+        assert_eq!(snapshot.output, None);
+        assert_eq!(snapshot.registers[2], 42);
+    }
+
+    #[test]
+    fn read_char_syscall_accepts_the_first_character() {
+        let mut cpu = cpu_with(&[(2, 12)]);
+
+        let snapshot = cpu.execute("syscall").unwrap();
+
+        assert_eq!(snapshot.waiting_for_input, Some(WaitingForInput::Char));
+        assert_eq!(snapshot.output, None);
+
+        let snapshot = cpu.provide_input("abc").unwrap();
+
+        assert_eq!(snapshot.waiting_for_input, None);
+        assert_eq!(snapshot.registers[2], 'a' as u32);
+    }
+
+    #[test]
+    fn invalid_read_input_keeps_waiting() {
+        let mut cpu = cpu_with(&[(2, 2)]);
+        cpu.execute("syscall").unwrap();
+
+        assert_eq!(
+            cpu.provide_input("abc").unwrap_err(),
+            ExecuteError::InvalidInput("enter a whole number")
+        );
+        assert!(cpu.pending_read.is_some());
+
+        let snapshot = cpu.provide_input("-7").unwrap();
+
+        assert_eq!(snapshot.registers[2], (-7i32) as u32);
+    }
+
+    #[test]
+    fn execute_while_waiting_for_input_is_rejected() {
+        let mut cpu = cpu_with(&[(2, 2)]);
+        cpu.execute("syscall").unwrap();
+
+        assert_eq!(
+            cpu.execute("add $t0, $t1, $t2").unwrap_err(),
+            ExecuteError::WaitingForInput
+        );
+    }
+
+    #[test]
+    fn provide_input_without_a_pending_read_is_rejected() {
+        let mut cpu = Cpu::new();
+
+        assert_eq!(
+            cpu.provide_input("1").unwrap_err(),
+            ExecuteError::NoPendingRead
+        );
+    }
+
+    #[test]
+    fn exit_reports_the_reset_pc() {
+        let mut cpu = cpu_with(&[(2, 10)]);
+
+        let snapshot = cpu.execute("syscall").unwrap();
+
+        assert_eq!(snapshot.next_pc, 0);
+        assert_eq!(cpu.pc(), 0);
     }
 }

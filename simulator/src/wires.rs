@@ -114,10 +114,12 @@ pub fn active_wires(control: &ControlSignals, branch_taken: bool, zero: bool) ->
             "instr-mux0",
             "alu-memtoreg",
         ]);
+    } else if control.syscall {
+        wires.push("instr-aluctl");
     }
 
     let zero_wire = if control.branch == BranchKind::None {
-        zero
+        if control.syscall { false } else { zero }
     } else {
         branch_taken
     };
@@ -137,7 +139,8 @@ mod tests {
         let instruction = crate::asm::parser::parse(source).unwrap();
         let word = crate::asm::encoder::encode(instruction, 0).unwrap();
         let decoded = crate::asm::decode::decode(word);
-        let control = crate::components::control_unit::control_unit(decoded.opcode).unwrap();
+        let control =
+            crate::components::control_unit::control_unit(decoded.opcode, decoded.funct).unwrap();
 
         active_wires(&control, branch_taken, zero)
     }
