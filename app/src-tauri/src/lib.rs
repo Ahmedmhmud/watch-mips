@@ -8,7 +8,12 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .manage(Mutex::new(Cpu::new()))
-        .invoke_handler(tauri::generate_handler![parse, execute, clear, provide_input])
+        .invoke_handler(tauri::generate_handler![
+            parse,
+            execute,
+            clear,
+            provide_input
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
@@ -66,9 +71,7 @@ mod tests {
 
     use simulator::{Cpu, WaitingForInput};
 
-    use super::{
-        clear_simulator, execute_instruction, parse_instruction, provide_input_value,
-    };
+    use super::{clear_simulator, execute_instruction, parse_instruction, provide_input_value};
 
     #[test]
     fn accepts_valid_instruction() {
