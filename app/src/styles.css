@@ -37,13 +37,15 @@
 
   /* Code editor (instruction input) */
   --color-code-op: #569cd6;      /* mnemonics: add, lw, beq ... */
-  --color-code-reg: #9cdcfe;     /* registers: $t0, $sp ... */
-  --color-code-num: #b5cea8;     /* numbers and immediates */
+  --color-code-reg: #d7b72c;     /* registers: $t0, $sp ... */
+  --color-code-num: #82f544;     /* numbers and immediates */
   --color-code-comment: #6a9955; /* # comments */
-  --color-code-label: #dcdcaa;   /* label: definitions */
 
   /* Typography */
   --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  --font-code:
+    "JetBrainsMono Nerd Font", "JetBrains Mono", "Cascadia Code", "Fira Code",
+    "Source Code Pro", ui-monospace, "SFMono-Regular", Consolas, monospace;
 
   font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
   font-size: 16px;
@@ -324,16 +326,18 @@ body {
 
 .code-editor {
   display: flex;
-  height: 124px;
-  min-height: 92px;
+  height: 154px;
+  min-height: 124px;
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: 10px;
   background: var(--color-panel);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  line-height: 1.6;
+  font-family: var(--font-code);
+  font-size: 0.95rem;
+  line-height: 1.65;
+  font-variant-ligatures: contextual;
   resize: vertical;
+  font-weight: bold;
 }
 
 .code-editor:focus-within {

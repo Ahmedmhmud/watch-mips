@@ -247,6 +247,51 @@
   fill: var(--dp-text-signal);
 }
 
+/* Control-signal names written along the green control wires. The background
+   stroke gives the text a halo so grid lines never cut through the letters. */
+.control-label {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  fill: var(--dp-text-signal);
+  text-anchor: middle;
+  dominant-baseline: middle;
+  paint-order: stroke;
+  stroke: #071120;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  pointer-events: none;
+  transition:
+    fill 160ms ease,
+    opacity 160ms ease;
+}
+
+.control-label--start {
+  text-anchor: start;
+}
+
+.control-label--end {
+  text-anchor: end;
+}
+
+/* The six parallel control signals are labelled in one column, each label
+   sitting just above its own wire. */
+.control-label--above {
+  dominant-baseline: auto;
+}
+
+/* A label lights up together with its wire (datapath.ts adds `.active` via
+   the `data-wire` attribute). */
+.control-label.active {
+  fill: #4fb9c9;
+  filter: drop-shadow(0 0 5px var(--dp-active-control-glow));
+}
+
+.datapath.has-active #datapath .control-label:not(.active) {
+  opacity: 0.35;
+}
+
 /* ------------------------------------------------------------------ */
 /* Wires                                                              */
 /* ------------------------------------------------------------------ */

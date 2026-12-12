@@ -45,6 +45,7 @@
             <path class="wire" data-wire="alu-dm"              d="M1070 785 H1100"><title>ALU result → Address</title></path>
             <path class="wire" data-wire="alu-memtoreg"        d="M1070 785 V960 H1280 V870 H1300"><title>ALU result → MemToReg MUX</title></path>
             <path id="zero-and"     class="wire" d="M1013 740 H1075 V360 H1100"><title>Zero → AND</title></path>
+            <text class="control-label control-label--above" data-wire="zero-and" x="1044" y="732">Zero</text>
 
             <!-- data Memory / write back -->
             <path id="dm-memtoreg"  class="wire" d="M1255 790 H1300"><title>Read data → MemToReg MUX</title></path>
@@ -61,16 +62,26 @@
         <!-- control wires -->
         <g id="control-wires">
             <path id="and-pcsrc"  class="wire wire-ctrl" d="M1170 340 H1203 V250"><title>AND → PCSrc</title></path>
-            <path id="branch"     class="wire wire-ctrl" d="M614 400 H1060 V320 H1100"><title>Branch</title></path>
-            <path id="jump"       class="wire wire-ctrl" d="M620 420 H1322 V250"><title>Jump</title></path>
-            <path id="memtoreg"   class="wire wire-ctrl" d="M623 440 H1322 V750"><title>MemToReg</title></path>
-            <path id="memread"    class="wire wire-ctrl" d="M625 460 H1180 V730"><title>MemRead</title></path>
-            <path id="memwrite"   class="wire wire-ctrl" d="M624 480 H1230 V730"><title>MemWrite</title></path>
-            <path id="alusrc"     class="wire wire-ctrl" d="M622 500 H852 V820"><title>ALUSrc</title></path>
+            <path id="branch"     class="wire wire-ctrl" d="M598 370 H1060 V320 H1100"><title>Branch</title></path>
+            <text class="control-label control-label--above" data-wire="branch" x="710" y="363">Branch</text>
+            <path id="jump"       class="wire wire-ctrl" d="M612 402 H1322 V250"><title>Jump</title></path>
+            <text class="control-label control-label--above" data-wire="jump" x="710" y="395">Jump</text>
+            <path id="memtoreg"   class="wire wire-ctrl" d="M620 434 H1322 V750"><title>MemToReg</title></path>
+            <text class="control-label control-label--above" data-wire="memtoreg" x="710" y="427">MemToReg</text>
+            <path id="memread"    class="wire wire-ctrl" d="M623 466 H1180 V730"><title>MemRead</title></path>
+            <text class="control-label control-label--above" data-wire="memread" x="710" y="459">MemRead</text>
+            <path id="memwrite"   class="wire wire-ctrl" d="M621 498 H1230 V730"><title>MemWrite</title></path>
+            <text class="control-label control-label--above" data-wire="memwrite" x="710" y="491">MemWrite</text>
+            <path id="alusrc"     class="wire wire-ctrl" d="M615 530 H852 V820"><title>ALUSrc</title></path>
+            <text class="control-label control-label--above" data-wire="alusrc" x="710" y="523">ALUSrc</text>
             <path id="regdst"     class="wire wire-ctrl" d="M520 596 V805"><title>RegDst</title></path>
-            <path id="regwrite"   class="wire wire-ctrl" d="M600 560 H660 V690"><title>RegWrite</title></path>
-            <path id="aluop"      class="wire wire-ctrl" d="M580 584 H905 V1081 H935"><title>ALUOp</title></path>
+            <text class="control-label" data-wire="regdst" x="520" y="660">RegDst</text>
+            <path id="regwrite"   class="wire wire-ctrl" d="M580 584 H660 V690"><title>RegWrite</title></path>
+            <text class="control-label" data-wire="regwrite" x="660" y="630">RegWrite</text>
+            <path id="aluop"      class="wire wire-ctrl" d="M600 560 H905 V1081 H935"><title>ALUOp</title></path>
+            <text class="control-label" data-wire="aluop" x="710" y="549">ALUOp</text>
             <path id="alu-ctrl"   class="wire wire-ctrl" d="M960 1067 V870"><title>ALU control → ALU</title></path>
+            <text class="control-label control-label--start" data-wire="alu-ctrl" x="915" y="950">ALU control</text>
         </g>
 
         <!-- junction points -->
