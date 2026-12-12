@@ -74,7 +74,8 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  padding: clamp(0.5rem, 1.2vw, 1rem);
+  height: 100%;
+  padding: clamp(1rem, 2vw, 1.5rem);
   overflow: hidden;
   border: 1px solid rgba(56, 189, 248, 0.16);
   border-radius: 16px;
@@ -120,14 +121,15 @@
   z-index: 1;
   display: block;
   width: 100%;
-  height: auto;
-  max-height: 74vh;
+  height: 100%;
   user-select: none;
 }
 
 #view-datapath {
   width: 100%;
+  height: 100%;
   overflow: hidden;
+  margin-top: 0;
 }
 
 /* Optional status line below the diagram. */
@@ -244,6 +246,51 @@
   font-size: 16px;
   font-weight: 500;
   fill: var(--dp-text-signal);
+}
+
+/* Control-signal names written along the green control wires. The background
+   stroke gives the text a halo so grid lines never cut through the letters. */
+.control-label {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  fill: var(--dp-text-signal);
+  text-anchor: middle;
+  dominant-baseline: middle;
+  paint-order: stroke;
+  stroke: #071120;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  pointer-events: none;
+  transition:
+    fill 160ms ease,
+    opacity 160ms ease;
+}
+
+.control-label--start {
+  text-anchor: start;
+}
+
+.control-label--end {
+  text-anchor: end;
+}
+
+/* The six parallel control signals are labelled in one column, each label
+   sitting just above its own wire. */
+.control-label--above {
+  dominant-baseline: auto;
+}
+
+/* A label lights up together with its wire (datapath.ts adds `.active` via
+   the `data-wire` attribute). */
+.control-label.active {
+  fill: #4fb9c9;
+  filter: drop-shadow(0 0 5px var(--dp-active-control-glow));
+}
+
+.datapath.has-active #datapath .control-label:not(.active) {
+  opacity: 0.35;
 }
 
 /* ------------------------------------------------------------------ */
