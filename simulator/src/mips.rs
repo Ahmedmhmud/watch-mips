@@ -1,7 +1,5 @@
 use std::fmt;
 
-use crate::isa::Register;
-use crate::syscall::{syscall_action, Action, SyscallError};
 use crate::active_components::active_components;
 use crate::asm::decode::{DecodeError, decode};
 use crate::asm::encoder::{EncodeError, encode};
@@ -15,6 +13,8 @@ use crate::components::mux::mux2;
 use crate::components::register_file::RegisterFile;
 use crate::components::result::{Snapshot, WaitingForInput};
 use crate::components::sign_extend::sign_extend;
+use crate::isa::Register;
+use crate::syscall::{Action, SyscallError, syscall_action};
 use crate::wires;
 
 /// Errors produced while executing one instruction.
@@ -174,19 +174,23 @@ impl Cpu {
         let mut syscall_info = (-1, -1); // This means that it is not printing action
         let mut pending: Option<Action> = None;
         if control_signals.syscall {
-            let v0 = self.register_file.read_one(Register::from_name("$v0").unwrap());
+            let v0 = self
+                .register_file
+                .read_one(Register::from_name("$v0").unwrap());
             let action = syscall_action(v0)?;
             match action {
                 Action::PrintInt | Action::PrintChar => {
-                    let a0 = self.register_file.read_one(Register::from_name("$a0").unwrap());
+                    let a0 = self
+                        .register_file
+                        .read_one(Register::from_name("$a0").unwrap());
                     syscall_info = (v0 as i32, a0 as i32);
-                },
+                }
                 Action::ReadInt => {
                     pending = Some(Action::ReadInt);
-                },
+                }
                 Action::ReadChar => {
                     pending = Some(Action::ReadChar);
-                },
+                }
                 Action::EXIT => {
                     self.clear();
                 }
@@ -233,15 +237,22 @@ impl Cpu {
     }
 
     pub fn provide_input(&mut self, value: &str) -> Result<Snapshot, ExecuteError> {
-        let (kind, _) = self.pending_read.as_ref().ok_or(ExecuteError::NoPendingRead)?;
+        let (kind, _) = self
+            .pending_read
+            .as_ref()
+            .ok_or(ExecuteError::NoPendingRead)?;
         let word = match kind {
             Action::ReadInt => value
                 .trim()
                 .parse::<i32>()
-                .map_err(|_| ExecuteError::InvalidInput("enter a whole number"))? as u32,
+                .map_err(|_| ExecuteError::InvalidInput("enter a whole number"))?
+                as u32,
             _ => value.chars().next().unwrap_or('\n') as u32,
         };
-        let (_, mut snapshot) = self.pending_read.take().ok_or(ExecuteError::NoPendingRead)?;
+        let (_, mut snapshot) = self
+            .pending_read
+            .take()
+            .ok_or(ExecuteError::NoPendingRead)?;
         self.register_file
             .write(Register::from_name("$v0").unwrap(), word, true);
         snapshot.registers = self.register_file.registers();

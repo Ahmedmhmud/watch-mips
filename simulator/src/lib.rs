@@ -22,5 +22,5 @@ pub use components::result::{Snapshot, WaitingForInput};
 pub use components::sign_extend::sign_extend;
 pub use isa::{BranchOp, IOp, Instruction, ROp, Register};
 pub use mips::{Cpu, ExecuteError};
-pub use wires::active_wires;
 pub use syscall::{Action, syscall_action};
+pub use wires::active_wires;

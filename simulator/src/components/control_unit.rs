@@ -41,9 +41,9 @@ pub struct ControlSignals {
 }
 
 /// Decodes the control signals for a 6-bit opcode.
-/// This function now gets also the funct field for 
-/// R-type instructions to distinguish between syscall 
-/// and other R-type instructions. 
+/// This function now gets also the funct field for
+/// R-type instructions to distinguish between syscall
+/// and other R-type instructions.
 pub fn control_unit(opcode: u8, funct: u8) -> Result<ControlSignals, DecodeError> {
     match opcode {
         OP_R_TYPE => match funct {

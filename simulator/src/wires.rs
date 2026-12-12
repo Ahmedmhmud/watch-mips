@@ -119,11 +119,7 @@ pub fn active_wires(control: &ControlSignals, branch_taken: bool, zero: bool) ->
     }
 
     let zero_wire = if control.branch == BranchKind::None {
-        if control.syscall {
-            false
-        } else {
-            zero
-        }
+        if control.syscall { false } else { zero }
     } else {
         branch_taken
     };
