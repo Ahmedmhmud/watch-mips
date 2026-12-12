@@ -17,7 +17,7 @@
             <path id="add4-branch"  class="wire" d="M1200 20 V155 H1249"><title>PC+4 → Branch Add</title></path>
 
             <!-- instruction Memory outputs: one row per field, 32px apart, labels stacked above each row -->
-            <path id="instr-jump" class="wire" d="M360 651 H596 V80 H640"><title>Instruction [25-0]</title></path>
+            <path id="instr-jump" class="wire" d="M360 651 H570 V80 H640"><title>Instruction [25-0]</title></path>
             <text class="control-label control-label--above control-label--start" data-wire="instr-jump" x="372" y="644">Instruction [25-0]</text>
             <path id="instr-ctrl" class="wire" d="M360 683 H614 V465 H635"><title>Instruction [31-26]</title></path>
             <text class="control-label control-label--above control-label--start" data-wire="instr-ctrl" x="372" y="676">Instruction [31-26]</text>
