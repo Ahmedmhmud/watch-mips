@@ -1,6 +1,5 @@
-<!-- viewBox -->
 <svg id="datapath"
-        viewBox="0 0 1400 1200"
+        viewBox="0 0 1700 1200"
         preserveAspectRatio="xMidYMid meet"
         xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest">
 
@@ -11,87 +10,94 @@
         <!-- data wires -->
         <g id="data-wires">
             <!-- PC -->
-            <path id="pc-imem"      class="wire" d="M130 750 H170"><title>PC → Read address</title></path>
-            <path id="pc-add4"      class="wire" d="M143 750 V175 H210"><title>PC → Add</title></path>
-            <path id="const4"       class="wire" d="M180 235 H210"><title>constant 4</title></path>
-            <path id="add4-pcsrc"   class="wire" d="M330 205 H400 V20 H1150 V165 H1180"><title>PC+4 → PCSrc MUX</title></path>
-            <path id="add4-branch"  class="wire" d="M960 20 V155 H990"><title>PC+4 → Branch Add</title></path>
+            <path id="pc-imem"      class="wire" d="M130 750 H190"><title>PC → Read address</title></path>
+            <path id="pc-add4"      class="wire" d="M143 750 V175 H230"><title>PC → Add</title></path>
+            <path id="const4"       class="wire" d="M180 235 H230"><title>constant 4</title></path>
+            <path id="add4-pcsrc"   class="wire" d="M350 205 H450 V20 H1460 V165 H1490"><title>PC+4 → PCSrc MUX</title></path>
+            <path id="add4-branch"  class="wire" d="M1200 20 V155 H1249"><title>PC+4 → Branch Add</title></path>
 
-            <!-- instruction Memory outputs -->
-            <path id="instr-jump"   class="wire" d="M340 727 H365 V80 H460"><title>Instruction [25-0]</title></path>
-            <path id="instr-ctrl"   class="wire" d="M340 735 H395 V465 H455"><title>Instruction [31-26]</title></path>
-            <path id="instr-rr1"    class="wire" d="M340 743 H420 V715 H590"><title>Instruction [25-21]</title></path>
-            <path id="instr-rr2"    class="wire" d="M340 752 H590"><title>Instruction [20-16]</title></path>
-            <path id="instr-mux0"   class="wire" d="M470 752 V830 H495"><title>Instruction [20-16] → RegDst MUX</title></path>
-            <path id="instr-mux1"   class="wire" d="M340 850 H455 V900 H495"><title>Instruction [15-11]</title></path>
-            <path id="instr-sign"   class="wire" d="M340 890 H430 V1110 H590"><title>Instruction [15-0]</title></path>
-            <path id="instr-aluctl" class="wire" d="M340 910 H410 V1170 H880 V1110 H920"><title>Instruction [5-0]</title></path>
+            <!-- instruction Memory outputs: one row per field, 32px apart, labels stacked above each row -->
+            <path id="instr-jump" class="wire" d="M360 651 H596 V80 H640"><title>Instruction [25-0]</title></path>
+            <text class="control-label control-label--above control-label--start" data-wire="instr-jump" x="372" y="644">Instruction [25-0]</text>
+            <path id="instr-ctrl" class="wire" d="M360 683 H614 V465 H635"><title>Instruction [31-26]</title></path>
+            <text class="control-label control-label--above control-label--start" data-wire="instr-ctrl" x="372" y="676">Instruction [31-26]</text>
+            <path id="instr-rr1" class="wire" d="M360 715 H800"><title>Instruction [25-21]</title></path>
+            <text class="control-label control-label--above control-label--start" data-wire="instr-rr1" x="372" y="708">Instruction [25-21]</text>
+            <path id="instr-rr2" class="wire" d="M360 752 H800"><title>Instruction [20-16]</title></path>
+            <text class="control-label control-label--above control-label--start" data-wire="instr-rr2" x="372" y="745">Instruction [20-16]</text>
+            <path id="instr-mux0"   class="wire" d="M650 752 V830 H680"><title>Instruction [20-16] → RegDst MUX</title></path>
+            <path id="instr-mux1" class="wire" d="M360 784 H632 V900 H680"><title>Instruction [15-11]</title></path>
+            <text class="control-label control-label--above control-label--start" data-wire="instr-mux1" x="372" y="777">Instruction [15-11]</text>
+            <path id="instr-sign" class="wire" d="M360 816 H616 V1110 H800"><title>Instruction [15-0]</title></path>
+            <text class="control-label control-label--above control-label--start" data-wire="instr-sign" x="372" y="809">Instruction [15-0]</text>
+            <path id="instr-aluctl" class="wire" d="M360 848 H600 V1170 H1135 V1110 H1175"><title>Instruction [5-0]</title></path>
+            <text class="control-label control-label--above control-label--start" data-wire="instr-aluctl" x="372" y="841">Instruction [5-0]</text>
 
             <!-- registers -->
-            <path id="regdst-wr"    class="wire" d="M540 865 H590"><title>RegDst MUX → Write register</title></path>
-            <path id="rd1-alu"      class="wire" d="M770 740 H930"><title>Read data 1 → ALU</title></path>
-            <path class="wire" data-wire="rd2-mux rd2-dm" d="M770 850 H800"><title>Read data 2</title></path>
-            <path class="wire" data-wire="rd2-mux"        d="M800 850 H830"><title>Read data 2 → ALUSrc MUX</title></path>
-            <path class="wire" data-wire="rd2-dm"         d="M800 850 V990 H1085 V880 H1100"><title>Read data 2 → Write data</title></path>
+            <path id="regdst-wr"    class="wire" d="M725 865 H800"><title>RegDst MUX → Write register</title></path>
+            <path id="rd1-alu"      class="wire" d="M980 740 H1186"><title>Read data 1 → ALU</title></path>
+            <path class="wire" data-wire="rd2-mux rd2-dm" d="M980 850 H1010"><title>Read data 2</title></path>
+            <path class="wire" data-wire="rd2-mux"        d="M1010 850 H1065"><title>Read data 2 → ALUSrc MUX</title></path>
+            <path class="wire" data-wire="rd2-dm"         d="M1010 850 V990 H1355 V880 H1380"><title>Read data 2 → Write data</title></path>
 
             <!-- sign-extend -->
-            <path class="wire" data-wire="sign-shift sign-mux" d="M770 1110 H785 V920"><title>Sign-extend output</title></path>
-            <path class="wire" data-wire="sign-shift"          d="M785 920 V305 H800"><title>Sign-extend → Shift Left 2</title></path>
-            <path class="wire" data-wire="sign-mux"            d="M785 920 H830"><title>Sign-extend → ALUSrc MUX</title></path>
+            <path class="wire" data-wire="sign-shift sign-mux" d="M980 1110 H995 V920"><title>Sign-extend output</title></path>
+            <path class="wire" data-wire="sign-shift"          d="M995 920 V305 H1010"><title>Sign-extend → Shift Left 2</title></path>
+            <path class="wire" data-wire="sign-mux"            d="M995 920 H1065"><title>Sign-extend → ALUSrc MUX</title></path>
 
             <!-- ALU -->
-            <path id="mux-alu"      class="wire" d="M875 885 H895 V830 H930"><title>ALUSrc MUX → ALU</title></path>
-            <path class="wire" data-wire="alu-dm alu-memtoreg" d="M1040 785 H1070"><title>ALU result</title></path>
-            <path class="wire" data-wire="alu-dm"              d="M1070 785 H1100"><title>ALU result → Address</title></path>
-            <path class="wire" data-wire="alu-memtoreg"        d="M1070 785 V960 H1280 V870 H1300"><title>ALU result → MemToReg MUX</title></path>
-            <path id="zero-and"     class="wire" d="M1013 740 H1075 V360 H1100"><title>Zero → AND</title></path>
-            <text class="control-label control-label--above" data-wire="zero-and" x="1044" y="732">Zero</text>
+            <path id="mux-alu"      class="wire" d="M1110 885 H1145 V830 H1186"><title>ALUSrc MUX → ALU</title></path>
+            <path class="wire" data-wire="alu-dm alu-memtoreg" d="M1295 785 H1325"><title>ALU result</title></path>
+            <path class="wire" data-wire="alu-dm"              d="M1325 785 H1380"><title>ALU result → Address</title></path>
+            <path class="wire" data-wire="alu-memtoreg"        d="M1325 785 V960 H1580 V870 H1600"><title>ALU result → MemToReg MUX</title></path>
+            <path id="zero-and"     class="wire" d="M1268 740 H1330 V360 H1400"><title>Zero → AND</title></path>
+            <text class="control-label control-label--above" data-wire="zero-and" x="1299" y="732">Zero</text>
 
             <!-- data Memory / write back -->
-            <path id="dm-memtoreg"  class="wire" d="M1255 790 H1300"><title>Read data → MemToReg MUX</title></path>
-            <path id="writeback"    class="wire" d="M1345 830 H1365 V1010 H560 V930 H590"><title>MemToReg MUX → Write data</title></path>
+            <path id="dm-memtoreg"  class="wire" d="M1535 790 H1600"><title>Read data → MemToReg MUX</title></path>
+            <path id="writeback"    class="wire" d="M1645 830 H1665 V1010 H770 V930 H800"><title>MemToReg MUX → Write data</title></path>
 
             <!-- branch / jump -->
-            <path id="shiftbr-add"  class="wire" d="M940 305 H960 V215 H988"><title>Shift Left 2 → Branch Add</title></path>
-            <path id="add-pcsrc"    class="wire" d="M1100 185 H1140 V230 H1180"><title>Branch target → PCSrc MUX</title></path>
-            <path id="shiftj-mux"   class="wire" d="M620 80 H1270 V150 H1300"><title>Jump address → Jump MUX</title></path>
-            <path id="pcsrc-jump"   class="wire" d="M1225 190 H1262 V210 H1300"><title>PCSrc MUX → Jump MUX</title></path>
-            <path id="jump-pc"      class="wire" d="M1345 190 H1385 V1190 H15 V750 H40"><title>Jump MUX → PC</title></path>
+            <path id="shiftbr-add"  class="wire" d="M1150 305 H1190 V215 H1249"><title>Shift Left 2 → Branch Add</title></path>
+            <path id="add-pcsrc"    class="wire" d="M1360 185 H1430 V230 H1490"><title>Branch target → PCSrc MUX</title></path>
+            <path id="shiftj-mux"   class="wire" d="M800 80 H1575 V150 H1600"><title>Jump address → Jump MUX</title></path>
+            <path id="pcsrc-jump"   class="wire" d="M1535 190 H1565 V210 H1600"><title>PCSrc MUX → Jump MUX</title></path>
+            <path id="jump-pc"      class="wire" d="M1645 190 H1685 V1190 H15 V750 H40"><title>Jump MUX → PC</title></path>
         </g>
 
         <!-- control wires -->
         <g id="control-wires">
-            <path id="and-pcsrc"  class="wire wire-ctrl" d="M1170 340 H1203 V250"><title>AND → PCSrc</title></path>
-            <path id="branch"     class="wire wire-ctrl" d="M598 370 H1060 V320 H1100"><title>Branch</title></path>
-            <text class="control-label control-label--above" data-wire="branch" x="710" y="363">Branch</text>
-            <path id="jump"       class="wire wire-ctrl" d="M612 402 H1322 V250"><title>Jump</title></path>
-            <text class="control-label control-label--above" data-wire="jump" x="710" y="395">Jump</text>
-            <path id="memtoreg"   class="wire wire-ctrl" d="M620 434 H1322 V750"><title>MemToReg</title></path>
-            <text class="control-label control-label--above" data-wire="memtoreg" x="710" y="427">MemToReg</text>
-            <path id="memread"    class="wire wire-ctrl" d="M623 466 H1180 V730"><title>MemRead</title></path>
-            <text class="control-label control-label--above" data-wire="memread" x="710" y="459">MemRead</text>
-            <path id="memwrite"   class="wire wire-ctrl" d="M621 498 H1230 V730"><title>MemWrite</title></path>
-            <text class="control-label control-label--above" data-wire="memwrite" x="710" y="491">MemWrite</text>
-            <path id="alusrc"     class="wire wire-ctrl" d="M615 530 H852 V820"><title>ALUSrc</title></path>
-            <text class="control-label control-label--above" data-wire="alusrc" x="710" y="523">ALUSrc</text>
-            <path id="regdst"     class="wire wire-ctrl" d="M520 596 V805"><title>RegDst</title></path>
-            <text class="control-label" data-wire="regdst" x="520" y="660">RegDst</text>
-            <path id="regwrite"   class="wire wire-ctrl" d="M580 584 H660 V690"><title>RegWrite</title></path>
-            <text class="control-label" data-wire="regwrite" x="660" y="630">RegWrite</text>
-            <path id="aluop"      class="wire wire-ctrl" d="M600 560 H905 V1081 H935"><title>ALUOp</title></path>
-            <text class="control-label" data-wire="aluop" x="710" y="549">ALUOp</text>
-            <path id="alu-ctrl"   class="wire wire-ctrl" d="M960 1067 V870"><title>ALU control → ALU</title></path>
-            <text class="control-label control-label--start" data-wire="alu-ctrl" x="915" y="950">ALU control</text>
+            <path id="and-pcsrc"  class="wire wire-ctrl" d="M1470 340 H1510 V250"><title>AND → PCSrc</title></path>
+            <path id="branch"     class="wire wire-ctrl" d="M778 370 H1300 V320 H1400"><title>Branch</title></path>
+            <text class="control-label control-label--above" data-wire="branch" x="860" y="363">Branch</text>
+            <path id="jump"       class="wire wire-ctrl" d="M792 402 H1622 V250"><title>Jump</title></path>
+            <text class="control-label control-label--above" data-wire="jump" x="860" y="395">Jump</text>
+            <path id="memtoreg"   class="wire wire-ctrl" d="M800 434 H1622 V750"><title>MemToReg</title></path>
+            <text class="control-label control-label--above" data-wire="memtoreg" x="860" y="427">MemToReg</text>
+            <path id="memread"    class="wire wire-ctrl" d="M803 466 H1457 V730"><title>MemRead</title></path>
+            <text class="control-label control-label--above" data-wire="memread" x="860" y="459">MemRead</text>
+            <path id="memwrite"   class="wire wire-ctrl" d="M801 498 H1508 V730"><title>MemWrite</title></path>
+            <text class="control-label control-label--above" data-wire="memwrite" x="860" y="491">MemWrite</text>
+            <path id="alusrc"     class="wire wire-ctrl" d="M795 530 H1087 V820"><title>ALUSrc</title></path>
+            <text class="control-label control-label--above" data-wire="alusrc" x="860" y="523">ALUSrc</text>
+            <path id="regdst"     class="wire wire-ctrl" d="M700 596 V800"><title>RegDst</title></path>
+            <text class="control-label" data-wire="regdst" x="700" y="660">RegDst</text>
+            <path id="regwrite"   class="wire wire-ctrl" d="M760 584 H880 V690"><title>RegWrite</title></path>
+            <text class="control-label" data-wire="regwrite" x="880" y="630">RegWrite</text>
+            <path id="aluop"      class="wire wire-ctrl" d="M780 560 H1160 V1081 H1190"><title>ALUOp</title></path>
+            <text class="control-label" data-wire="aluop" x="860" y="549">ALUOp</text>
+            <path id="alu-ctrl"   class="wire wire-ctrl" d="M1215 1067 V870"><title>ALU control → ALU</title></path>
+            <text class="control-label control-label--start" data-wire="alu-ctrl" x="1170" y="950">ALU control</text>
         </g>
 
         <!-- junction points -->
         <g id="junctions">
             <circle class="junction" cx="143"  cy="750" r="5"/>
-            <circle class="junction" cx="470"  cy="752" r="5"/>
-            <circle class="junction" cx="785"  cy="920" r="5"/>
-            <circle class="junction" cx="800"  cy="850" r="5"/>
-            <circle class="junction" cx="960"  cy="20"  r="5"/>
-            <circle class="junction" cx="1070" cy="785" r="5"/>
+            <circle class="junction" cx="650"  cy="752" r="5"/>
+            <circle class="junction" cx="995"  cy="920" r="5"/>
+            <circle class="junction" cx="1010" cy="850" r="5"/>
+            <circle class="junction" cx="1200" cy="20"  r="5"/>
+            <circle class="junction" cx="1325" cy="785" r="5"/>
         </g>
 
         <text x="172" y="240" class="signal-text" text-anchor="end">4</text>
@@ -103,59 +109,59 @@
     <!-- add (PC + 4) -->
     <g id="add-pc4">
         <polygon class="component adder"
-            points="200,150 278,150 330,205 278,260 200,260 220,205"/>
-        <text x="258" y="205" class="component-text">Add</text>
+            points="220,150 298,150 350,205 298,260 220,260 240,205"/>
+        <text x="278" y="205" class="component-text">Add</text>
     </g>
 
     <!-- shift left 2 (Jump) -->
     <g id="shift-jump">
-        <rect class="component shift" x="460" y="40"
+        <rect class="component shift" x="640" y="40"
                 width="160" height="80" rx="5"/>
-        <text x="540" y="80" class="component-text">Shift Left 2</text>
+        <text x="720" y="80" class="component-text">Shift Left 2</text>
     </g>
 
     <!-- shift left 2 (branch) -->
     <g id="shift-branch">
-        <rect class="component shift" x="800" y="270"
+        <rect class="component shift" x="1010" y="270"
                 width="140" height="70" rx="5"/>
-        <text x="870" y="305" class="component-text">Shift Left 2</text>
+        <text x="1080" y="305" class="component-text">Shift Left 2</text>
     </g>
 
     <!-- add (branch target) -->
     <g id="add-branch">
         <polygon class="component adder"
-            points="980,130 1052,130 1100,185 1052,240 980,240 998,185"/>
-        <text x="1033" y="185" class="component-text">Add</text>
+            points="1240,130 1312,130 1360,185 1312,240 1240,240 1258,185"/>
+        <text x="1293" y="185" class="component-text">Add</text>
     </g>
 
     <!-- PC source MUX -->
     <g id="pcsrc-mux">
         <polygon class="mux"
-            points="1180,120 1225,140 1225,240 1180,260"/>
-        <text x="1202" y="193" class="small-text">MUX</text>
+            points="1490,120 1535,140 1535,240 1490,260"/>
+        <text x="1512" y="193" class="small-text">MUX</text>
     </g>
 
     <!-- jump MUX -->
     <g id="jump-mux">
         <polygon class="mux"
-            points="1300,120 1345,140 1345,240 1300,260"/>
-        <text x="1322" y="193" class="small-text">MUX</text>
+            points="1600,120 1645,140 1645,240 1600,260"/>
+        <text x="1622" y="193" class="small-text">MUX</text>
     </g>
 
     <!-- branch AND gate -->
     <g id="and-gate">
         <path class="gate"
-            d="M 1100 300 L 1130 300
-                A 40 40 0 0 1 1130 380
-                L 1100 380 Z"/>
-        <text x="1134" y="340" class="small-text">AND</text>
+            d="M 1400 300 L 1430 300
+                A 40 40 0 0 1 1430 380
+                L 1400 380 Z"/>
+        <text x="1434" y="340" class="small-text">AND</text>
     </g>
 
 
     <g id="control">
         <ellipse class="component control"
-                    cx="540" cy="465" rx="85" ry="135"/>
-        <text x="540" y="465" class="component-text">Control</text>
+                    cx="720" cy="465" rx="85" ry="135"/>
+        <text x="720" y="465" class="component-text">Control</text>
     </g>
 
 
@@ -168,67 +174,67 @@
 
     <!-- instruction memory -->
     <g id="instruction-memory">
-        <rect class="component" x="170" y="720"
-                width="170" height="200" rx="5"/>
-        <text x="255" y="820" class="component-text">Instruction</text>
-        <text x="255" y="837.5" class="component-text">Memory</text>
+        <rect class="component" x="190" y="630"
+                width="170" height="240" rx="5"/>
+        <text x="275" y="750" class="component-text">Instruction</text>
+        <text x="275" y="767.5" class="component-text">Memory</text>
     </g>
 
     <!-- register destination MUX -->
     <g id="regdst-mux">
         <polygon class="mux"
-            points="495,790 540,810 540,920 495,940"/>
-        <text x="517" y="868" class="small-text">MUX</text>
+            points="680,790 725,810 725,920 680,940"/>
+        <text x="702" y="868" class="small-text">MUX</text>
     </g>
 
     <!-- registers -->
     <g id="registers">
-        <rect class="component" x="590" y="690"
+        <rect class="component" x="800" y="690"
                 width="180" height="290" rx="5"/>
-        <text x="680" y="835" class="component-text">Register file</text>
+        <text x="890" y="835" class="component-text">Register file</text>
     </g>
 
     <!-- ALU source MUX -->
     <g id="alusrc-mux">
         <polygon class="mux"
-            points="830,810 875,830 875,940 830,960"/>
-        <text x="852" y="888" class="small-text">MUX</text>
+            points="1065,810 1110,830 1110,940 1065,960"/>
+        <text x="1087" y="888" class="small-text">MUX</text>
     </g>
 
     <!-- ALU -->
     <g id="alu">
         <polygon class="component alu"
-            points="920,700 990,700 1040,785 990,870 920,870 942,785"/>
-        <text x="975" y="785" class="component-text">ALU</text>
+            points="1175,700 1245,700 1295,785 1245,870 1175,870 1197,785"/>
+        <text x="1230" y="785" class="component-text">ALU</text>
     </g>
 
     <!-- data memory -->
     <g id="data-memory">
-        <rect class="component" x="1100" y="730"
+        <rect class="component" x="1380" y="730"
                 width="155" height="200" rx="5"/>
-        <text x="1177" y="830" class="component-text">Data Memory</text>
+        <text x="1457" y="830" class="component-text">Data Memory</text>
     </g>
 
     <!-- memory to register MUX -->
     <g id="memtoreg-mux">
         <polygon class="mux"
-            points="1300,740 1345,760 1345,900 1300,920"/>
-        <text x="1322" y="830" class="small-text">MUX</text>
+            points="1600,740 1645,760 1645,900 1600,920"/>
+        <text x="1622" y="830" class="small-text">MUX</text>
     </g>
 
     <!-- sign-extend -->
     <g id="sign-extend">
-        <rect class="component" x="590" y="1070"
+        <rect class="component" x="800" y="1070"
                 width="180" height="80" rx="5"/>
-        <text x="680" y="1110" class="component-text">Sign-extend</text>
+        <text x="890" y="1110" class="component-text">Sign-extend</text>
     </g>
 
     <!-- ALU control -->
     <g id="alu-control">
         <ellipse class="component control"
-                    cx="1000" cy="1110"
+                    cx="1255" cy="1110"
                     rx="80" ry="50"/>
-        <text x="1000" y="1110" class="component-text">ALU control</text>
+        <text x="1255" y="1110" class="component-text">ALU control</text>
     </g>
 
 </svg>
