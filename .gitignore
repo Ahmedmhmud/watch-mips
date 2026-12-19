@@ -1,3 +1,20 @@
 target/
 node_modules/
 dist/
+workspace/
+docs/assets/
+frontend-structure.md
+register-file-api.md
+handoff.md
+
+# LaTeX Build Artifacts
+_minted/
+*.fdb_latexmk
+*.listing
+*.fls
+*.aux
+*.log
+*.out
+*.toc
+*.tex
+*.gz
